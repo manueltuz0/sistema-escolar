@@ -270,27 +270,46 @@
                     </td>
 
                     @foreach($diasSemana as $dia)
-                        @php
-                            $clase = $horarios->first(function ($horario) use ($dia, $bloque) {
-                                return $horario->dia === $dia
-                                    && substr((string) $horario->hora_inicio, 0, 5) === $bloque['inicio']
-                                    && substr((string) $horario->hora_fin, 0, 5) === $bloque['fin'];
-                            });
-                        @endphp
+                       
+@php
+    $inicioBloque = strtotime($bloque['inicio']);
+    $finBloque = strtotime($bloque['fin']);
+
+    $clase = $horarios->first(function ($horario) use ($dia, $inicioBloque, $finBloque) {
+        $inicioHorario = strtotime(substr((string) $horario->hora_inicio, 0, 5));
+        $finHorario = strtotime(substr((string) $horario->hora_fin, 0, 5));
+
+        return $horario->dia === $dia
+            && $inicioHorario < $finBloque
+            && $finHorario > $inicioBloque;
+    });
+
+    $esContinuacion = $clase
+        && strtotime(substr((string) $clase->hora_inicio, 0, 5)) < $inicioBloque;
+@endphp
+
 
                         <td>
-                            @if($clase)
-                                <span class="materia">
-                                    {{ $clase->asignacionMateria->materia->nombre ?? 'Sin materia' }}
-                                </span>
+                            
+@if($clase)
+    @if($esContinuacion)
+        <span class="materia">
+            CONTINÚA
+        </span>
+    @endif
 
-                                <span class="docente">
-                                    {{ $clase->asignacionMateria->docente->nombres ?? '' }}
-                                    {{ $clase->asignacionMateria->docente->apellidos ?? '' }}
-                                </span>
-                            @else
-                                —
-                            @endif
+    <span class="materia">
+        {{ $clase->asignacionMateria->materia->nombre ?? 'Sin materia' }}
+    </span>
+
+    <span class="docente">
+        {{ $clase->asignacionMateria->docente->nombres ?? '' }}
+        {{ $clase->asignacionMateria->docente->apellidos ?? '' }}
+    </span>
+@else
+    —
+@endif
+
                         </td>
                     @endforeach
                 </tr>

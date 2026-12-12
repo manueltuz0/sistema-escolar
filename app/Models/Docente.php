@@ -18,7 +18,7 @@ class Docente extends Model
         'apellidos',
         'email',
         'telefono',
-        'especialidad',
+        'grado_academico',
         'activo',
     ];
 
@@ -58,6 +58,15 @@ class Docente extends Model
     {
         return $this->hasMany(Tutoria::class, 'docente_id');
     }
+    /*CARGAS ACADÉMICAS OFICIAl*/
+    public function cargasAcademicas(): HasMany
+    {
+        return $this->hasMany(CargaAcademica::class, 'docente_id');
+    }
+    /*DISPONIBILIDADES DOCENTES*/
+
+    public function disponibilidades(): HasMany
+    {
+        return $this->hasMany(DisponibilidadDocente::class, 'docente_id');
+    }
 }
-
-

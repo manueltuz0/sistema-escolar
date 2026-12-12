@@ -12,12 +12,14 @@ class Alumno extends Model
     protected $table = 'alumnos';
 
     protected $fillable = [
-        'matricula',
-        'nombres',
-        'apellidos',
-        'email',
-        'grupo_id',
-    ];
+    'matricula',
+    'nombres',
+    'apellidos',
+    'email',
+    'telefono',
+    'grupo_id',
+    'estado',
+];
 
     /*
     |--------------------------------------------------------------------------
@@ -69,6 +71,23 @@ class Alumno extends Model
          ->withTimestamps();
     }
 
+
+    public function historialGrupos()
+{
+    return $this->hasMany(HistorialGrupo::class)
+        ->orderBy('fecha_movimiento', 'desc');
+}
+
+public function inscripciones()
+{
+    return $this->hasMany(Inscripcion::class, 'alumno_id');
+}
+
+public function inscripcionActual()
+{
+    return $this->hasOne(Inscripcion::class, 'alumno_id')
+        ->latestOfMany();
+}
     /*
     |--------------------------------------------------------------------------
     | RESPONSABLES DEL ALUMNO
@@ -79,4 +98,26 @@ class Alumno extends Model
     {
         return $this->hasMany(ResponsableAlumno::class, 'alumno_id');
     }
+    /*
+|--------------------------------------------------------------------------
+| CALIFICACIONES PARCIALES
+|--------------------------------------------------------------------------
+*/
+
+public function calificaciones()
+{
+    return $this->hasMany(Calificacion::class, 'alumno_id');
+}
+
+/*
+|--------------------------------------------------------------------------
+| CALIFICACIONES FINALES
+|--------------------------------------------------------------------------
+*/
+
+public function calificacionesFinales()
+{
+    return $this->hasMany(CalificacionFinal::class, 'alumno_id');
+}
+
 }

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -231,6 +232,13 @@
         @php
             $responsablePrincipal = $alumno->responsables->firstWhere('es_principal', true)
                 ?? $alumno->responsables->first();
+
+            $gradosDisponibles = $grupos
+                ->pluck('grado')
+                ->push($alumno->grupo->grado ?? null)
+                ->filter()
+                ->unique()
+                ->sort();
         @endphp
 
         <form action="{{ route('alumnos.update', $alumno->id) }}" method="POST">
@@ -291,20 +299,32 @@
                     >
                 </div>
 
+                <div class="campo">
+                    <label for="telefono">Teléfono del alumno</label>
+                    <input
+                        type="tel"
+                        id="telefono"
+                        name="telefono"
+                        value="{{ old('telefono', $alumno->telefono) }}"
+                        maxlength="20"
+                        placeholder="Número de teléfono"
+                    >
+                </div>
+
                 <div class="rejilla">
                     <div class="campo">
                         <label for="grado">Grado</label>
                         <select id="grado" name="grado" required>
                             <option value="">Selecciona un grado</option>
 
-                            @for ($grado = 1; $grado <= 5; $grado++)
+                            @foreach ($gradosDisponibles as $grado)
                                 <option
                                     value="{{ $grado }}"
-                                    {{ old('grado', $alumno->grupo->grado ?? '') == $grado ? 'selected' : '' }}
+                                    {{ (string) old('grado', $alumno->grupo->grado ?? '') === (string) $grado ? 'selected' : '' }}
                                 >
                                     {{ $grado }}°
                                 </option>
-                            @endfor
+                            @endforeach
                         </select>
                     </div>
 
@@ -317,7 +337,7 @@
                                 <option
                                     value="{{ $grupo->id }}"
                                     data-grado="{{ $grupo->grado }}"
-                                    {{ old('grupo_id', $alumno->grupo_id) == $grupo->id ? 'selected' : '' }}
+                                    {{ (string) old('grupo_id', $alumno->grupo_id) === (string) $grupo->id ? 'selected' : '' }}
                                 >
                                     {{ $grupo->nombre }}@if ($grupo->especialidad) - {{ $grupo->especialidad }}@endif
                                 </option>
@@ -326,7 +346,27 @@
                     </div>
                 </div>
             </div>
+  
+                {{-- Estado administrativo del alumno --}}
+<div class="form-group">
+    <label for="estado">Estado del alumno</label>
 
+    <select name="estado" id="estado" class="form-control" required>
+        <option value="Activo"
+            {{ old('estado', $alumno->estado) == 'Activo' ? 'selected' : '' }}>
+            Activo
+        </option>
+
+        <option value="Egresado"
+            {{ old('estado', $alumno->estado) == 'Egresado' ? 'selected' : '' }}>
+            Egresado
+        </option>
+    </select>
+
+    @error('estado')
+        <small class="text-danger">{{ $message }}</small>
+    @enderror
+</div>
             <div class="seccion">
                 <h2>Datos de madre, padre o tutor</h2>
                 <p class="descripcion">
@@ -374,18 +414,6 @@
                         >
                     </div>
                 </div>
-
-                <div class="campo">
-                    <label for="responsable_email">Correo electrónico del responsable</label>
-                    <input
-                        type="email"
-                        id="responsable_email"
-                        name="responsable_email"
-                        value="{{ old('responsable_email', $responsablePrincipal->email ?? '') }}"
-                        maxlength="150"
-                        placeholder="correo@ejemplo.com"
-                    >
-                </div>
             </div>
 
             <div class="acciones">
@@ -411,7 +439,6 @@
     const gradoSelect = document.getElementById('grado');
     const grupoSelect = document.getElementById('grupo_id');
 
-    // Conservar las opciones originales para filtrar por grado.
     const todasLasOpciones = Array.from(
         grupoSelect.querySelectorAll('option[data-grado]')
     );
@@ -438,8 +465,7 @@
 
         todasLasOpciones.forEach(function (opcion) {
             if (opcion.dataset.grado === gradoSeleccionado) {
-                const nuevaOpcion = opcion.cloneNode(true);
-                grupoSelect.appendChild(nuevaOpcion);
+                grupoSelect.appendChild(opcion.cloneNode(true));
             }
         });
 

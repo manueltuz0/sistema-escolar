@@ -1,226 +1,222 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Registrar Materia</title>
-
+<x-app-layout>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 30px;
+        .materia-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
         }
 
-        .contenedor {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        .materia-card {
+            background: #FFFFFF;
+            border: 1px solid #E7D9DE;
+            border-top: 5px solid #7B1E3A;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 15px rgba(65, 18, 36, .05);
         }
 
-        h1 {
-            color: #333;
+        .materia-card h1 {
+            color: #7B1E3A;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .descripcion-pagina {
+            color: #786A70;
+            font-size: 13px;
             margin-bottom: 25px;
         }
 
-        label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-weight: bold;
+        .campo {
+            margin-bottom: 18px;
         }
 
-        input,
-        textarea,
-        select {
+        .campo label {
+            display: block;
+            color: #33262B;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo textarea,
+        .campo select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 11px 12px;
+            border: 1px solid #D8C8CE;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #33262B;
+            font-size: 13px;
             box-sizing: border-box;
         }
 
-        textarea {
+        .campo input:focus,
+        .campo textarea:focus,
+        .campo select:focus {
+            outline: 2px solid #E8C8D3;
+            border-color: #7B1E3A;
+        }
+
+        .campo textarea {
+            min-height: 95px;
             resize: vertical;
-            min-height: 100px;
+        }
+
+        .ayuda {
+            display: block;
+            color: #786A70;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .errores {
+            background: #FCEBEC;
+            border: 1px solid #E9B8C1;
+            color: #842029;
+            border-radius: 7px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
         }
 
         .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-top: 25px;
         }
 
         .boton {
-            display: inline-block;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            font-size: 14px;
+            border: 1px solid #7B1E3A;
         }
 
         .guardar {
-            background-color: #198754;
-            color: white;
+            background: #7B1E3A;
+            color: #FFFFFF;
+        }
+
+        .guardar:hover {
+            background: #5D142B;
         }
 
         .regresar {
-            background-color: #6c757d;
-            color: white;
-            margin-left: 8px;
+            background: #FFFFFF;
+            color: #7B1E3A;
         }
 
-        .errores {
-            background-color: #f8d7da;
-            color: #842029;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 15px;
+        .regresar:hover {
+            background: #F8F4F5;
         }
 
-        .errores ul {
-            margin: 0;
-            padding-left: 20px;
+        @media(max-width: 600px) {
+            .materia-container {
+                padding: 18px 12px;
+            }
+
+            .materia-card {
+                padding: 20px 16px;
+            }
+
+            .boton {
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
     </style>
-</head>
 
-<body>
+    <div class="materia-container">
+        <div class="materia-card">
 
-<div class="contenedor">
+            <h1>Registrar materia</h1>
 
-    <h1>Registrar Materia</h1>
+            <p class="descripcion-pagina">
+                Registra una materia del catálogo académico oficial.
+                La clave se generará automáticamente.
+            </p>
 
-    @if($errors->any())
-        <div class="errores">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+            @if($errors->any())
+                <div class="errores">
+                    <strong>Revisa los siguientes datos:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    <form
-        action="{{ route('materias.store') }}"
-        method="POST">
+            <form action="{{ route('materias.store') }}" method="POST">
+                @csrf
 
-        @csrf
+                <div class="campo">
+                    <label for="nombre">Nombre de la materia</label>
 
-        {{-- CLAVE --}}
-        <label for="clave">
-            Clave de la materia:
-        </label>
+                    <input
+                        type="text"
+                        name="nombre"
+                        id="nombre"
+                        value="{{ old('nombre') }}"
+                        placeholder="Nombre completo de la asignatura"
+                        maxlength="100"
+                        required>
+                </div>
 
-        <input
-            type="text"
-            name="clave"
-            id="clave"
-            value="{{ old('clave') }}"
-            placeholder="Ejemplo: MAT001"
-            required
-            maxlength="50">
+                
+<div class="campo">
+    <label for="semestre">Semestre</label>
 
+    <select name="semestre" id="semestre">
+        <option value="">Pendiente de asignar</option>
 
-        {{-- NOMBRE --}}
-        <label for="nombre">
-            Nombre de la materia:
-        </label>
-
-        <input
-            type="text"
-            name="nombre"
-            id="nombre"
-            value="{{ old('nombre') }}"
-            placeholder="Ejemplo: Matemáticas"
-            required
-            maxlength="150">
-
-
-        {{-- HORAS POR SEMANA --}}
-        <label for="horas_semana">
-            Horas por semana:
-        </label>
-
-        <input
-            type="number"
-            name="horas_semana"
-            id="horas_semana"
-            value="{{ old('horas_semana', 5) }}"
-            min="1"
-            max="20"
-            required>
-
-
-        {{-- DESCRIPCIÓN --}}
-        <label for="descripcion">
-            Descripción:
-        </label>
-
-        <textarea
-            name="descripcion"
-            id="descripcion"
-            placeholder="Descripción de la materia">{{ old('descripcion') }}</textarea>
-
-
-        {{-- SEMESTRE --}}
-        <label for="semestre">
-            Semestre:
-        </label>
-
-        <select
-            name="semestre"
-            id="semestre"
-            required>
-
-            <option value="">
-                Selecciona el semestre
+        @for($i = 1; $i <= 6; $i++)
+            <option
+                value="{{ $i }}"
+                {{ old('semestre') == $i ? 'selected' : '' }}>
+                {{ $i }}° semestre
             </option>
+        @endfor
+    </select>
 
-            @for($i = 1; $i <= 6; $i++)
-
-                <option
-                    value="{{ $i }}"
-                    {{ old('semestre') == $i ? 'selected' : '' }}>
-
-                    {{ $i }}° semestre
-
-                </option>
-
-            @endfor
-
-        </select>
-
-
-        {{-- BOTONES --}}
-        <div class="botones">
-
-            <button
-                type="submit"
-                class="boton guardar">
-
-                Guardar Materia
-
-            </button>
-
-            <a
-                href="{{ route('materias.index') }}"
-                class="boton regresar">
-
-                Regresar
-
-            </a>
-
-        </div>
-
-    </form>
-
+    <small class="ayuda">
+        Si todavía no conoces el semestre oficial,
+        puedes dejarlo pendiente y asignarlo después.
+    </small>
 </div>
 
-</body>
-</html>
+                <div class="campo">
+                    <label for="descripcion">Descripción (opcional)</label>
+
+                    <textarea
+                        name="descripcion"
+                        id="descripcion"
+                        placeholder="Descripción de la materia">{{ old('descripcion') }}</textarea>
+                </div>
+
+                <div class="botones">
+                    <button type="submit" class="boton guardar">
+                        Guardar materia
+                    </button>
+
+                    <a href="{{ route('materias.index') }}" class="boton regresar">
+                        Regresar
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</x-app-layout>
+    

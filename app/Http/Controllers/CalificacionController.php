@@ -7,50 +7,41 @@ use App\Models\AsignacionMateria;
 use App\Models\Grupo;
 use App\Models\PeriodoEvaluacion;
 use App\Models\Alumno;
+use App\Models\CicloEscolar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CalificacionController extends Controller
 {
     /**
-     * Mostrar pantalla de captura de calificaciones.
+     * Mostrar pantalla de captura general de calificaciones.
      */
     public function index(Request $request)
     {
+        $ciclos = CicloEscolar::orderByDesc('fecha_inicio')->get();
+
+        $cicloId = $request->ciclo_escolar_id;
+
+        if (!$cicloId) {
+            $cicloActivo = CicloEscolar::where('activo', true)
+                ->orderByDesc('fecha_inicio')
+                ->first();
+
+            $cicloId = $cicloActivo?->id;
+        }
+
         $grupoId = $request->grupo_id;
-        $asignacionId = $request->asignacion_materia_id;
         $periodoId = $request->periodo_evaluacion_id;
 
-        /*
-        |--------------------------------------------------------------------------
-        | BÚSQUEDA DE ALUMNOS PARA CONSULTAR BOLETA
-        |--------------------------------------------------------------------------
-        */
-
         $busquedaAlumno = $request->busqueda_alumno;
-
         $alumnosBusqueda = collect();
 
         if ($busquedaAlumno) {
-
             $alumnosBusqueda = Alumno::with('grupo')
                 ->where(function ($query) use ($busquedaAlumno) {
-
-                    $query->where(
-                        'matricula',
-                        'like',
-                        '%' . $busquedaAlumno . '%'
-                    )
-                    ->orWhere(
-                        'nombres',
-                        'like',
-                        '%' . $busquedaAlumno . '%'
-                    )
-                    ->orWhere(
-                        'apellidos',
-                        'like',
-                        '%' . $busquedaAlumno . '%'
-                    );
-
+                    $query->where('matricula', 'like', '%' . $busquedaAlumno . '%')
+                        ->orWhere('nombres', 'like', '%' . $busquedaAlumno . '%')
+                        ->orWhere('apellidos', 'like', '%' . $busquedaAlumno . '%');
                 })
                 ->orderBy('apellidos')
                 ->orderBy('nombres')
@@ -58,421 +49,276 @@ class CalificacionController extends Controller
                 ->get();
         }
 
+        $grupos = collect();
 
-        /*
-        |--------------------------------------------------------------------------
-        | GRUPOS
-        |--------------------------------------------------------------------------
-        */
-
-        $grupos = Grupo::orderBy('grado')
-            ->orderBy('nombre')
-            ->get();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | MATERIAS ASIGNADAS AL GRUPO
-        |--------------------------------------------------------------------------
-        */
-
-        $asignaciones = collect();
-
-        if ($grupoId) {
-
-            $asignaciones = AsignacionMateria::with([
-                'materia',
-                'grupo',
-                'docente',
-                'cicloEscolar'
-            ])
-                ->where('grupo_id', $grupoId)
-                ->orderBy('materia_id')
+        if ($cicloId) {
+            $grupos = Grupo::where('ciclo_escolar_id', $cicloId)
+                ->orderBy('grado')
+                ->orderBy('nombre')
                 ->get();
         }
 
+        $grupoSeleccionado = null;
+        $asignaciones = collect();
+        $alumnos = collect();
+        $calificaciones = collect();
 
-        /*
-        |--------------------------------------------------------------------------
-        | PERIODOS DE EVALUACIÓN
-        |--------------------------------------------------------------------------
-        */
+        if ($grupoId && $cicloId) {
+            $grupoSeleccionado = Grupo::where('id', $grupoId)
+                ->where('ciclo_escolar_id', $cicloId)
+                ->first();
+
+            if ($grupoSeleccionado) {
+                $asignaciones = AsignacionMateria::with([
+                    'materia',
+                    'grupo',
+                    'docente',
+                    'cicloEscolar',
+                ])
+                    ->where('grupo_id', $grupoId)
+                    ->where('ciclo_escolar_id', $cicloId)
+                    ->orderBy('materia_id')
+                    ->get();
+
+                $alumnos = Alumno::whereHas('inscripciones', function ($query) use ($grupoId, $cicloId) {
+                    $query->where('grupo_id', $grupoId)
+                        ->where('ciclo_escolar_id', $cicloId);
+                })
+                    ->orderBy('apellidos')
+                    ->orderBy('nombres')
+                    ->get();
+
+                if ($asignaciones->isNotEmpty() && $alumnos->isNotEmpty()) {
+                    $calificaciones = Calificacion::whereIn(
+                        'asignacion_materia_id',
+                        $asignaciones->pluck('id')
+                    )
+                        ->whereIn('alumno_id', $alumnos->pluck('id'))
+                        ->get()
+                        ->groupBy('asignacion_materia_id')
+                        ->map(function ($registrosMateria) {
+                            return $registrosMateria->groupBy('alumno_id')
+                                ->map(function ($registrosAlumno) {
+                                    return $registrosAlumno->keyBy('periodo_evaluacion_id');
+                                });
+                        });
+                }
+            }
+        }
 
         $periodos = PeriodoEvaluacion::where('activo', true)
             ->orderBy('orden')
             ->get();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | IDENTIFICAR PARCIALES
-        |--------------------------------------------------------------------------
-        */
-
-        $parcial1 = $periodos->first(function ($periodo) {
-
-            return strtolower(trim($periodo->nombre)) === 'parcial 1';
-
-        });
-
-
-        $parcial2 = $periodos->first(function ($periodo) {
-
-            return strtolower(trim($periodo->nombre)) === 'parcial 2';
-
-        });
-
-
-        $parcial3 = $periodos->first(function ($periodo) {
-
-            return strtolower(trim($periodo->nombre)) === 'parcial 3';
-
-        });
-
-
-        $periodoFinal = $periodos->first(function ($periodo) {
-
-            return strtolower(trim($periodo->nombre)) === 'final';
-
-        });
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | ALUMNOS DEL GRUPO
-        |--------------------------------------------------------------------------
-        */
-
-        $alumnos = collect();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CALIFICACIONES
-        |--------------------------------------------------------------------------
-        */
-
-        $calificaciones = collect();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | ASIGNACIÓN SELECCIONADA
-        |--------------------------------------------------------------------------
-        */
-
-        $asignacion = null;
-
-
-        if ($grupoId && $asignacionId) {
-
-            $asignacion = $asignaciones
-                ->firstWhere('id', $asignacionId);
-
-
-            if ($asignacion) {
-
-                /*
-                |--------------------------------------------------------------
-                | Alumnos del grupo
-                |--------------------------------------------------------------
-                */
-
-                $alumnos = Alumno::where(
-                    'grupo_id',
-                    $grupoId
-                )
-                    ->orderBy('apellidos')
-                    ->orderBy('nombres')
-                    ->get();
-
-
-                /*
-                |--------------------------------------------------------------
-                | Calificaciones
-                |--------------------------------------------------------------
-                */
-
-                $calificaciones = Calificacion::where(
-                    'asignacion_materia_id',
-                    $asignacionId
-                )
-                    ->whereHas('alumno', function ($query) use ($grupoId) {
-
-                        $query->where(
-                            'grupo_id',
-                            $grupoId
-                        );
-
-                    })
-                    ->get()
-                    ->groupBy('alumno_id')
-                    ->map(function ($items) {
-
-                        return $items->keyBy(
-                            'periodo_evaluacion_id'
-                        );
-
-                    });
-            }
-        }
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | MOSTRAR VISTA
-        |--------------------------------------------------------------------------
-        */
-
-        return view(
-            'calificaciones.index',
-            compact(
-                'grupos',
-                'asignaciones',
-                'periodos',
-                'alumnos',
-                'calificaciones',
-                'grupoId',
-                'asignacionId',
-                'periodoId',
-                'parcial1',
-                'parcial2',
-                'parcial3',
-                'periodoFinal',
-                'asignacion',
-                'busquedaAlumno',
-                'alumnosBusqueda'
-            )
-        );
+        return view('calificaciones.index', compact(
+            'ciclos',
+            'cicloId',
+            'grupos',
+            'grupoId',
+            'grupoSeleccionado',
+            'asignaciones',
+            'alumnos',
+            'calificaciones',
+            'periodos',
+            'periodoId',
+            'busquedaAlumno',
+            'alumnosBusqueda'
+        ));
     }
 
-
     /**
-     * Guardar calificaciones.
+     * Guardar calificaciones de una o de todas las materias.
      */
     public function store(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDACIÓN
-        |--------------------------------------------------------------------------
-        */
+        if ($request->boolean('captura_masiva')) {
+            $validated = $request->validate([
+                'ciclo_escolar_id' => ['required', 'exists:ciclos_escolares,id'],
+                'grupo_id' => ['required', 'exists:grupos,id'],
+                'periodo_evaluacion_id' => ['required', 'exists:periodos_evaluacion,id'],
+                'calificaciones' => ['required', 'array'],
+                'calificaciones.*' => ['array'],
+                'calificaciones.*.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            ]);
 
+            $grupo = Grupo::where('id', $validated['grupo_id'])
+                ->where('ciclo_escolar_id', $validated['ciclo_escolar_id'])
+                ->firstOrFail();
+
+            $periodo = PeriodoEvaluacion::findOrFail($validated['periodo_evaluacion_id']);
+
+            if (strtolower(trim($periodo->nombre)) === 'final') {
+                return back()->withErrors([
+                    'periodo_evaluacion_id' => 'El periodo Final no se captura desde esta pantalla.',
+                ])->withInput();
+            }
+
+            $asignaciones = AsignacionMateria::where('grupo_id', $grupo->id)
+                ->where('ciclo_escolar_id', $grupo->ciclo_escolar_id)
+                ->get()
+                ->keyBy('id');
+
+            $alumnosInscritos = Alumno::whereHas('inscripciones', function ($query) use ($grupo) {
+                $query->where('grupo_id', $grupo->id)
+                    ->where('ciclo_escolar_id', $grupo->ciclo_escolar_id);
+            })->pluck('id')->flip();
+
+            DB::transaction(function () use ($validated, $asignaciones, $alumnosInscritos) {
+                foreach ($validated['calificaciones'] as $asignacionId => $calificacionesAlumno) {
+                    $asignacion = $asignaciones->get($asignacionId);
+
+                    if (!$asignacion) {
+                        continue;
+                    }
+
+                    foreach ($calificacionesAlumno as $alumnoId => $valor) {
+                        if (!$alumnosInscritos->has($alumnoId)) {
+                            continue;
+                        }
+
+                        if ($valor === null || $valor === '') {
+                            continue;
+                        }
+
+                        Calificacion::updateOrCreate(
+                            [
+                                'alumno_id' => $alumnoId,
+                                'asignacion_materia_id' => $asignacion->id,
+                                'periodo_evaluacion_id' => $validated['periodo_evaluacion_id'],
+                            ],
+                            [
+                                'calificacion' => $valor,
+                            ]
+                        );
+                    }
+                }
+            });
+
+            return redirect()
+                ->route('calificaciones.index', [
+                    'ciclo_escolar_id' => $grupo->ciclo_escolar_id,
+                    'grupo_id' => $grupo->id,
+                    'periodo_evaluacion_id' => $validated['periodo_evaluacion_id'],
+                ])
+                ->with('success', 'Las calificaciones capturadas se guardaron correctamente.');
+        }
+
+        // Compatibilidad con el formulario individual anterior.
         $request->validate([
-
-            'asignacion_materia_id' => [
-                'required',
-                'exists:asignaciones_materias,id'
-            ],
-
-            'calificaciones' => [
-                'required',
-                'array'
-            ],
-
-            'calificaciones.*' => [
-                'array'
-            ],
-
-            'calificaciones.*.*' => [
-                'nullable',
-                'numeric',
-                'min:0',
-                'max:100'
-            ],
-
+            'asignacion_materia_id' => ['required', 'exists:asignaciones_materias,id'],
+            'periodo_evaluacion_id' => ['required', 'exists:periodos_evaluacion,id'],
+            'calificaciones' => ['required', 'array'],
+            'calificaciones.*' => ['array'],
+            'calificaciones.*.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ]);
 
+        $asignacion = AsignacionMateria::findOrFail($request->asignacion_materia_id);
 
-        /*
-        |--------------------------------------------------------------------------
-        | OBTENER ASIGNACIÓN
-        |--------------------------------------------------------------------------
-        */
-
-        $asignacion = AsignacionMateria::findOrFail(
-            $request->asignacion_materia_id
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | GUARDAR CALIFICACIONES
-        |--------------------------------------------------------------------------
-        */
-
-        foreach (
-            $request->calificaciones
-            as $alumnoId => $periodos
-        ) {
-
+        foreach ($request->calificaciones as $alumnoId => $periodos) {
             $alumno = Alumno::find($alumnoId);
-
 
             if (!$alumno) {
                 continue;
             }
 
+            $inscritoEnGrupo = $alumno->inscripciones()
+                ->where('grupo_id', $asignacion->grupo_id)
+                ->where('ciclo_escolar_id', $asignacion->ciclo_escolar_id)
+                ->exists();
 
-            /*
-            |--------------------------------------------------------------
-            | Verificar que el alumno pertenezca al grupo
-            |--------------------------------------------------------------
-            */
-
-            if (
-                (int) $alumno->grupo_id !==
-                (int) $asignacion->grupo_id
-            ) {
+            if (!$inscritoEnGrupo) {
                 continue;
             }
 
-
-            /*
-            |--------------------------------------------------------------
-            | Guardar cada periodo
-            |--------------------------------------------------------------
-            */
-
-            foreach (
-                $periodos
-                as $periodoId => $valor
-            ) {
-
-                /*
-                | No guardar campos vacíos.
-                */
-
-                if (
-                    $valor === null ||
-                    $valor === ''
-                ) {
+            foreach ($periodos as $periodoId => $valor) {
+                if ($valor === null || $valor === '') {
                     continue;
                 }
 
-
-                /*
-                | Buscar periodo.
-                */
-
-                $periodo = PeriodoEvaluacion::find(
-                    $periodoId
-                );
-
-
-                if (!$periodo) {
+                if ((int) $periodoId !== (int) $request->periodo_evaluacion_id) {
                     continue;
                 }
 
+                $periodo = PeriodoEvaluacion::find($periodoId);
 
-                /*
-                | El FINAL no se captura manualmente.
-                */
-
-                if (
-                    strtolower(
-                        trim($periodo->nombre)
-                    ) === 'final'
-                ) {
+                if (!$periodo || strtolower(trim($periodo->nombre)) === 'final') {
                     continue;
                 }
-
-
-                /*
-                | Crear o actualizar.
-                */
 
                 Calificacion::updateOrCreate(
-
                     [
-                        'alumno_id' =>
-                            $alumnoId,
-
-                        'asignacion_materia_id' =>
-                            $asignacion->id,
-
-                        'periodo_evaluacion_id' =>
-                            $periodoId,
+                        'alumno_id' => $alumnoId,
+                        'asignacion_materia_id' => $asignacion->id,
+                        'periodo_evaluacion_id' => $periodoId,
                     ],
-
-                    [
-                        'calificacion' =>
-                            $valor,
-                    ]
-
+                    ['calificacion' => $valor]
                 );
             }
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | REGRESAR
-        |--------------------------------------------------------------------------
-        */
-
         return redirect()
-            ->route(
-                'calificaciones.index',
-                [
-                    'grupo_id' =>
-                        $asignacion->grupo_id,
-
-                    'asignacion_materia_id' =>
-                        $asignacion->id,
-
-                    'periodo_evaluacion_id' =>
-                        $request->periodo_evaluacion_id,
-                ]
-            )
-            ->with(
-                'success',
-                'Calificaciones guardadas correctamente.'
-            );
+            ->route('calificaciones.index', [
+                'ciclo_escolar_id' => $asignacion->ciclo_escolar_id,
+                'grupo_id' => $asignacion->grupo_id,
+                'periodo_evaluacion_id' => $request->periodo_evaluacion_id,
+            ])
+            ->with('success', 'Calificaciones guardadas correctamente.');
     }
-
 
     /**
      * Mostrar la boleta completa de un alumno.
      */
-    public function boleta(Alumno $alumno)
+    public function boleta(Request $request, Alumno $alumno)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | TODAS LAS CALIFICACIONES DEL ALUMNO
-        |--------------------------------------------------------------------------
-        */
+        $inscripciones = $alumno->inscripciones()
+            ->with(['grupo', 'cicloEscolar'])
+            ->get()
+            ->sortByDesc(function ($inscripcion) {
+                return $inscripcion->cicloEscolar?->fecha_inicio;
+            })
+            ->values();
 
-        $calificaciones = Calificacion::with([
+        $periodoId = $request->query('ciclo_escolar_id');
 
-            'asignacionMateria.materia',
+        if (!$periodoId) {
+            $periodoId = $inscripciones->first()?->ciclo_escolar_id;
+        }
 
-            'asignacionMateria.grupo',
-
-            'asignacionMateria.cicloEscolar',
-
-            'periodoEvaluacion'
-
-        ])
-            ->where(
-                'alumno_id',
-                $alumno->id
-            )
-            ->get();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | MOSTRAR BOLETA
-        |--------------------------------------------------------------------------
-        */
-
-        return view(
-            'calificaciones.boleta',
-            compact(
-                'alumno',
-                'calificaciones'
-            )
+        $inscripcion = $inscripciones->firstWhere(
+            'ciclo_escolar_id',
+            (int) $periodoId
         );
+
+        $asignaciones = collect();
+        $calificaciones = collect();
+
+        if ($inscripcion) {
+            $asignaciones = AsignacionMateria::with('materia')
+                ->where('grupo_id', $inscripcion->grupo_id)
+                ->where('ciclo_escolar_id', $inscripcion->ciclo_escolar_id)
+                ->orderBy('materia_id')
+                ->get();
+
+            $calificaciones = Calificacion::with('periodoEvaluacion')
+                ->where('alumno_id', $alumno->id)
+                ->whereIn('asignacion_materia_id', $asignaciones->pluck('id'))
+                ->get()
+                ->groupBy('asignacion_materia_id')
+                ->map(function ($items) {
+                    return $items->keyBy('periodo_evaluacion_id');
+                });
+        }
+
+        $periodosEvaluacion = PeriodoEvaluacion::orderBy('orden')->get();
+
+        return view('calificaciones.boleta', compact(
+            'alumno',
+            'inscripciones',
+            'inscripcion',
+            'periodoId',
+            'asignaciones',
+            'calificaciones',
+            'periodosEvaluacion'
+        ));
     }
 }

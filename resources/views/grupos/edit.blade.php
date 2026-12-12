@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     <div class="py-8">
@@ -25,9 +26,7 @@
 
             </div>
 
-
             {{-- ERRORES --}}
-
             @if($errors->any())
 
                 <div class="mb-5 p-4 rounded-lg bg-red-100 text-red-800 border border-red-200">
@@ -37,24 +36,16 @@
                     </p>
 
                     <ul class="list-disc ml-5 text-sm">
-
                         @foreach($errors->all() as $error)
-
-                            <li>
-                                {{ $error }}
-                            </li>
-
+                            <li>{{ $error }}</li>
                         @endforeach
-
                     </ul>
 
                 </div>
 
             @endif
 
-
             {{-- FORMULARIO --}}
-
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
 
                 <form
@@ -65,12 +56,9 @@
                     @csrf
                     @method('PUT')
 
-
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-
                         {{-- NOMBRE --}}
-
                         <div>
 
                             <label
@@ -92,9 +80,7 @@
 
                         </div>
 
-
                         {{-- GRADO --}}
-
                         <div>
 
                             <label
@@ -117,7 +103,7 @@
                                         value="{{ $i }}"
                                         {{ old('grado', $grupo->grado) == $i ? 'selected' : '' }}
                                     >
-                                        {{ $i }}° grado
+                                        {{ $i }}° semestre
                                     </option>
 
                                 @endfor
@@ -126,9 +112,7 @@
 
                         </div>
 
-
                         {{-- ESPECIALIDAD --}}
-
                         <div class="md:col-span-2">
 
                             <label
@@ -149,9 +133,7 @@
 
                         </div>
 
-
                         {{-- CICLO ESCOLAR --}}
-
                         <div class="md:col-span-2">
 
                             <label
@@ -190,9 +172,7 @@
 
                     </div>
 
-
                     {{-- BOTONES --}}
-
                     <div class="border-t border-gray-200 mt-6 pt-5 flex justify-end gap-3">
 
                         <a

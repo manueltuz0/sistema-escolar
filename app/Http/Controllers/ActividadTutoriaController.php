@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActividadTutoria;
-use App\Models\Alumno;
 use App\Models\CicloEscolar;
 use App\Models\Docente;
 use App\Models\Grupo;
+use App\Models\Inscripcion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -38,10 +38,35 @@ class ActividadTutoriaController extends Controller
             ->orderBy('nombres')
             ->get();
 
+        // Obtener todos los grupos con su ciclo escolar.
         $grupos = Grupo::with('cicloEscolar')
             ->orderBy('grado')
             ->orderBy('nombre')
             ->get();
+
+        // Obtener las inscripciones y sus alumnos.
+        $inscripciones = Inscripcion::with('alumno')
+            ->whereIn('grupo_id', $grupos->pluck('id'))
+            ->get()
+            ->groupBy('grupo_id');
+
+        // Asociar a cada grupo los alumnos inscritos
+        // en el ciclo escolar correspondiente.
+        foreach ($grupos as $grupo) {
+
+            $alumnos = $inscripciones->get($grupo->id, collect())
+                ->filter(function ($inscripcion) use ($grupo) {
+                    return (int) $inscripcion->ciclo_escolar_id
+                        === (int) $grupo->ciclo_escolar_id;
+                })
+                ->pluck('alumno')
+                ->filter()
+                ->unique('id')
+                ->values();
+
+            // Mantener la relación que utiliza la vista Blade.
+            $grupo->setRelation('alumnos', $alumnos);
+        }
 
         $ciclos = CicloEscolar::orderByDesc('fecha_inicio')->get();
 

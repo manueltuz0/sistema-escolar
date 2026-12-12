@@ -26,7 +26,7 @@ class DocentesPlantillaExport implements FromArray, WithHeadings
             'Apellidos',
             'Email',
             'Telefono',
-            'Especialidad',
+            'Grado_Academico',
         ];
     }
 }

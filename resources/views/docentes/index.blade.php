@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -301,7 +302,7 @@
             color: #5f555a;
         }
 
-        .especialidad {
+        .grado-academico {
             display: inline-block;
             padding: 5px 9px;
             border-radius: 5px;
@@ -471,6 +472,7 @@
     {{-- HERRAMIENTAS DE IMPORTACIÓN Y EXPORTACIÓN --}}
     <section class="tarjeta" style="margin-bottom: 22px;">
         <div class="herramientas-excel">
+
             <div class="excel-panel">
                 <h3>Importar docentes desde Excel</h3>
                 <p>Selecciona un archivo con los datos de los docentes que deseas registrar.</p>
@@ -507,18 +509,22 @@
                 <p>Descarga el listado completo de docentes registrados en un archivo Excel.</p>
 
                 <a href="{{ route('docentes.exportar') }}" class="btn-excel">
-                    
                     Exportar a Excel
                 </a>
-                
-<a href="{{ route('docentes.plantilla') }}" class="btn-excel" style="margin-top: 10px;">
-    Descargar plantilla vacía
-</a>
+
+                <a
+                    href="{{ route('docentes.plantilla') }}"
+                    class="btn-excel"
+                    style="margin-top: 10px;"
+                >
+                    Descargar plantilla vacía
+                </a>
 
                 <span class="nota-excel">
                     Se exportan todos los docentes, no solamente los resultados de la búsqueda actual.
                 </span>
             </div>
+
         </div>
     </section>
 
@@ -609,7 +615,7 @@
                         <th>Nombre</th>
                         <th>Correo</th>
                         <th>Teléfono</th>
-                        <th>Especialidad</th>
+                        <th>Grado académico</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
@@ -620,8 +626,12 @@
                             <td>{{ $docente->id }}</td>
 
                             <td>
-                                <strong>{{ $docente->numero_empleado }}</strong>
-                            </td>
+    @if($docente->numero_empleado)
+        <strong>{{ $docente->numero_empleado }}</strong>
+    @else
+        <span style="color: #9b9296;">No registrado</span>
+    @endif
+</td>
 
                             <td>
                                 <div class="nombre-docente">
@@ -631,27 +641,26 @@
                             </td>
 
                             <td>
-                                <span class="correo">{{ $docente->email }}</span>
-                            </td>
+    @if($docente->email)
+        <span class="correo">{{ $docente->email }}</span>
+    @else
+        <span style="color: #9b9296;">No registrado</span>
+    @endif
+</td>
 
                             <td>
                                 {{ $docente->telefono ?: 'No registrado' }}
                             </td>
 
                             <td>
-                                @if($docente->especialidad)
-                                    <span class="especialidad">
-                                        {{ $docente->especialidad }}
-                                    </span>
-                                @else
-                                    <span style="color: #9b9095;">
-                                        No especificada
-                                    </span>
-                                @endif
+                                <span class="grado-academico">
+                                    {{ $docente->grado_academico ?: 'Por confirmar' }}
+                                </span>
                             </td>
 
                             <td>
                                 <div class="acciones">
+
                                     <a
                                         href="{{ route('docentes.show', $docente->id) }}"
                                         class="btn btn-ver"
@@ -681,6 +690,7 @@
                                             Eliminar
                                         </button>
                                     </form>
+
                                 </div>
                             </td>
                         </tr>
@@ -711,6 +721,7 @@
 
         @if($docentes->hasPages())
             <div class="paginacion">
+
                 <div class="paginacion-info">
                     Mostrando {{ $docentes->firstItem() }}
                     a {{ $docentes->lastItem() }}
@@ -720,10 +731,12 @@
                 <div class="paginacion-enlaces">
                     {{ $docentes->links() }}
                 </div>
+
             </div>
         @endif
 
     </section>
+
 </div>
 </body>
 </html>

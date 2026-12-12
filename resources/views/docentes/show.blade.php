@@ -226,6 +226,7 @@
 
     {{-- INFORMACIÓN DEL DOCENTE --}}
     <section class="tarjeta">
+
         <h1>Detalles del docente</h1>
 
         <p class="descripcion">
@@ -239,31 +240,40 @@
         <h2>Información personal y laboral</h2>
 
         <div class="datos">
+
             <div class="dato">
                 <span class="etiqueta">Número de empleado</span>
-                <span class="valor">{{ $docente->numero_empleado }}</span>
+                <span class="valor">
+                    {{ $docente->numero_empleado }}
+                </span>
             </div>
 
             <div class="dato">
-                <span class="etiqueta">Especialidad</span>
-                <span class="valor {{ $docente->especialidad ? '' : 'sin-dato' }}">
-                    {{ $docente->especialidad ?: 'No registrada' }}
+                <span class="etiqueta">Grado académico</span>
+                <span class="valor {{ $docente->grado_academico ? '' : 'sin-dato' }}">
+                    {{ $docente->grado_academico ?: 'Por confirmar' }}
                 </span>
             </div>
 
             <div class="dato">
                 <span class="etiqueta">Nombres</span>
-                <span class="valor">{{ $docente->nombres }}</span>
+                <span class="valor">
+                    {{ $docente->nombres }}
+                </span>
             </div>
 
             <div class="dato">
                 <span class="etiqueta">Apellidos</span>
-                <span class="valor">{{ $docente->apellidos }}</span>
+                <span class="valor">
+                    {{ $docente->apellidos }}
+                </span>
             </div>
 
             <div class="dato dato-completo">
                 <span class="etiqueta">Correo electrónico</span>
-                <span class="valor">{{ $docente->email }}</span>
+                <span class="valor">
+                    {{ $docente->email }}
+                </span>
             </div>
 
             <div class="dato dato-completo">
@@ -272,11 +282,13 @@
                     {{ $docente->telefono ?: 'No registrado' }}
                 </span>
             </div>
+
         </div>
     </section>
 
-    {{-- ASIGNACIONES ACADÉMICAS --}}
+    {{-- MATERIAS Y GRUPOS ASIGNADOS --}}
     <section class="tarjeta">
+
         <h2>Materias y grupos asignados</h2>
 
         <p class="descripcion">
@@ -284,8 +296,11 @@
         </p>
 
         @if($docente->asignacionesMaterias->isNotEmpty())
+
             <div class="tabla-contenedor">
+
                 <table>
+
                     <thead>
                         <tr>
                             <th>Materia</th>
@@ -299,8 +314,11 @@
                     </thead>
 
                     <tbody>
+
                         @foreach($docente->asignacionesMaterias as $asignacion)
+
                             <tr>
+
                                 <td class="materia-nombre">
                                     {{ $asignacion->materia?->nombre ?? 'Materia no disponible' }}
                                 </td>
@@ -334,25 +352,35 @@
                                         —
                                     @endif
                                 </td>
+
                             </tr>
+
                         @endforeach
+
                     </tbody>
+
                 </table>
+
             </div>
 
             <p class="contador">
                 Total de asignaciones:
                 <strong>{{ $docente->asignacionesMaterias->count() }}</strong>
             </p>
+
         @else
+
             <div class="sin-asignaciones">
                 Este docente todavía no tiene asignaciones de materias registradas.
             </div>
+
         @endif
+
     </section>
 
     {{-- BOTONES --}}
     <div class="botones">
+
         <a
             href="{{ route('docentes.index') }}"
             class="boton boton-regresar"
@@ -366,6 +394,7 @@
         >
             Editar docente
         </a>
+
     </div>
 
 </div>

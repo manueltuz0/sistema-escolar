@@ -205,7 +205,7 @@
                     <div class="module-number">1</div>
                     <h3>Horarios y Asignación de Materias</h3>
                     <span class="module-status status-ready">Disponible</span>
-                    <p>Organiza materias, docentes, grupos, aulas, días y horarios.</p>
+                    <p>Organiza materias, docentes, grupos,días y horarios.</p>
                     <a href="{{ route('horarios.index') }}" class="module-button">
                         Administrar horarios
                     </a>
@@ -239,7 +239,7 @@
                     <h3>Captura de Calificaciones y Boletas</h3>
                     <span class="module-status status-ready">Disponible</span>
                     <p>Permite capturar calificaciones de los alumnos, consultar parciales y generar boletas.</p>
-                    <span class="module-button">Entrar</span>
+                    <span class="module-button">Administrar Calificaciones y Boletas</span>
                 </a>
 
                 {{-- 5. CENTROS DE CÓMPUTO --}}
@@ -251,13 +251,13 @@
                     <span class="module-button disabled">Próximamente</span>
                 </div>
 
-                {{-- 6. INCIDENCIAS Y TUTORÍAS --}}
+                {{-- 6. INCIDENCIAS Y CITATORIOS--}}
                 <a href="{{ route('incidencias.index') }}" class="module-card">
                     <div class="module-number">6</div>
                     <h3>Incidencias y Citatorios</h3>
                     <span class="module-status status-ready">Disponible</span>
                     <p>Permite registrar incidencias, citatorios, observaciones y seguimiento de los alumnos.</p>
-                    <span class="module-button">Entrar</span>
+                    <span class="module-button">Administrar Incidencias y Citatorios</span>
                 </a>
 
                 {{-- 7. GRUPOS --}}
@@ -280,14 +280,26 @@
                     <span class="module-button disabled">Próximamente</span>
                 </div>
 
-                {{-- 9. EVENTOS --}}
-                <div class="module-card">
-                    <div class="module-number">9</div>
-                    <h3>Eventos y Actividades Escolares</h3>
-                    <span class="module-status status-development">En desarrollo</span>
-                    <p>Permitirá organizar eventos, actividades, fechas y participantes.</p>
-                    <span class="module-button disabled">Próximamente</span>
-                </div>
+                
+{{-- 9. EVENTOS --}}
+<div class="module-card">
+    <div class="module-number">9</div>
+
+    <h3>Eventos y Actividades Escolares</h3>
+
+    <span class="module-status status-ready">Disponible</span>
+
+    <p>
+        Organización y administración de eventos, actividades escolares,
+        fechas y notificaciones para docentes.
+    </p>
+
+    <a href="{{ route('eventos.index') }}"
+       class="module-button">
+        Administrar Eventos y Actividades Escolares
+    </a>
+</div>
+
 
                 {{-- 10. EQUIPO TECNOLÓGICO --}}
 <div class="module-card">
@@ -304,7 +316,7 @@
 
     <a href="{{ route('prestamos_equipos.index') }}"
        class="module-button">
-        Entrar al módulo
+        Administrar Prestamo de Equipos
     </a>
 </div>
 
@@ -315,7 +327,7 @@
     <h3>Tutorías</h3>
     <span class="module-status status-ready">Disponible</span>
     <p>Permite registrar actividades grupales, atenciones individuales y dar seguimiento a los alumnos.</p>
-    <span class="module-button">Entrar</span>
+    <span class="module-button">Aministrar Tutorias</span>
 </a>
 
             </div>

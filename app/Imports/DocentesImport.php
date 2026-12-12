@@ -16,34 +16,50 @@ class DocentesImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $rows): void
     {
-        // Obtener los números de empleado y correos ya registrados.
-        $numerosEmpleado = Docente::pluck('numero_empleado')
+        // Obtener números de empleado existentes.
+        // Ignorar valores NULL y vacíos.
+        $numerosEmpleado = Docente::whereNotNull('numero_empleado')
+            ->where('numero_empleado', '<>', '')
+            ->pluck('numero_empleado')
             ->map(fn ($valor) => mb_strtolower(trim($valor)))
             ->flip()
             ->all();
 
-        $correos = Docente::pluck('email')
+        // Obtener correos existentes.
+        // Ignorar valores NULL y vacíos.
+        $correos = Docente::whereNotNull('email')
+            ->where('email', '<>', '')
+            ->pluck('email')
             ->map(fn ($valor) => mb_strtolower(trim($valor)))
             ->flip()
             ->all();
 
         foreach ($rows as $indice => $fila) {
+
             $numeroFila = $indice + 2;
 
             $numeroEmpleado = trim(
                 (string) ($fila['numero_empleado'] ?? '')
             );
 
-            $nombres = trim((string) ($fila['nombres'] ?? ''));
-            $apellidos = trim((string) ($fila['apellidos'] ?? ''));
+            $nombres = trim(
+                (string) ($fila['nombres'] ?? '')
+            );
+
+            $apellidos = trim(
+                (string) ($fila['apellidos'] ?? '')
+            );
 
             $email = mb_strtolower(
                 trim((string) ($fila['email'] ?? ''))
             );
 
-            $telefono = trim((string) ($fila['telefono'] ?? ''));
-            $especialidad = trim(
-                (string) ($fila['especialidad'] ?? '')
+            $telefono = trim(
+                (string) ($fila['telefono'] ?? '')
+            );
+
+            $gradoAcademico = trim(
+                (string) ($fila['grado_academico'] ?? '')
             );
 
             // Ignorar filas completamente vacías.
@@ -53,49 +69,67 @@ class DocentesImport implements ToCollection, WithHeadingRow
                 $apellidos === '' &&
                 $email === '' &&
                 $telefono === '' &&
-                $especialidad === ''
+                $gradoAcademico === ''
             ) {
                 continue;
             }
 
+            // Preparar los datos del docente.
             $datos = [
-                'numero_empleado' => $numeroEmpleado,
-                'nombres' => $nombres,
-                'apellidos' => $apellidos,
-                'email' => $email,
-                'telefono' => $telefono !== '' ? $telefono : null,
-                'especialidad' => $especialidad !== ''
-                    ? $especialidad
+                'numero_empleado' => $numeroEmpleado !== ''
+                    ? $numeroEmpleado
                     : null,
+
+                'nombres' => $nombres,
+
+                'apellidos' => $apellidos,
+
+                'email' => $email !== ''
+                    ? $email
+                    : null,
+
+                'telefono' => $telefono !== ''
+                    ? $telefono
+                    : null,
+
+                'grado_academico' => $gradoAcademico !== ''
+                    ? $gradoAcademico
+                    : 'Por confirmar',
             ];
 
+            // Validar información.
             $validador = Validator::make($datos, [
                 'numero_empleado' => [
-                    'required',
+                    'nullable',
                     'string',
                     'max:20',
                 ],
+
                 'nombres' => [
                     'required',
                     'string',
                     'max:100',
                 ],
+
                 'apellidos' => [
                     'required',
                     'string',
                     'max:150',
                 ],
+
                 'email' => [
-                    'required',
+                    'nullable',
                     'email',
                     'max:150',
                 ],
+
                 'telefono' => [
                     'nullable',
                     'string',
                     'max:20',
                 ],
-                'especialidad' => [
+
+                'grado_academico' => [
                     'nullable',
                     'string',
                     'max:100',
@@ -109,35 +143,56 @@ class DocentesImport implements ToCollection, WithHeadingRow
                 continue;
             }
 
-            $numeroClave = mb_strtolower($numeroEmpleado);
+            // Comprobar número de empleado duplicado.
+            if ($numeroEmpleado !== '') {
 
-            if (isset($numerosEmpleado[$numeroClave])) {
-                $this->errores[] =
-                    "Fila {$numeroFila}: el número de empleado " .
-                    "{$numeroEmpleado} ya existe o está repetido.";
+                $numeroClave = mb_strtolower($numeroEmpleado);
 
-                continue;
+                if (isset($numerosEmpleado[$numeroClave])) {
+                    $this->errores[] =
+                        "Fila {$numeroFila}: el número de empleado " .
+                        "{$numeroEmpleado} ya existe o está repetido.";
+
+                    continue;
+                }
             }
 
-            $correoClave = mb_strtolower($email);
+            // Comprobar correo duplicado.
+            if ($email !== '') {
 
-            if (isset($correos[$correoClave])) {
-                $this->errores[] =
-                    "Fila {$numeroFila}: el correo {$email} " .
-                    "ya existe o está repetido.";
+                $correoClave = mb_strtolower($email);
 
-                continue;
+                if (isset($correos[$correoClave])) {
+                    $this->errores[] =
+                        "Fila {$numeroFila}: el correo {$email} " .
+                        "ya existe o está repetido.";
+
+                    continue;
+                }
             }
 
             try {
+
                 Docente::create($datos);
 
-                // Evitar duplicados dentro del mismo archivo.
-                $numerosEmpleado[$numeroClave] = true;
-                $correos[$correoClave] = true;
+                // Registrar los datos para evitar duplicados
+                // dentro del mismo archivo Excel.
+                if ($numeroEmpleado !== '') {
+                    $numerosEmpleado[
+                        mb_strtolower($numeroEmpleado)
+                    ] = true;
+                }
+
+                if ($email !== '') {
+                    $correos[
+                        mb_strtolower($email)
+                    ] = true;
+                }
 
                 $this->importados++;
+
             } catch (\Throwable $e) {
+
                 report($e);
 
                 $this->errores[] =

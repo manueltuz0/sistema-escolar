@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -52,6 +53,44 @@
             font-size: 14px;
         }
 
+        .periodo-activo {
+            margin-top: 20px;
+            padding: 16px 18px;
+            background: #fcf3f5;
+            border: 1px solid #ead5dc;
+            border-radius: 10px;
+        }
+
+        .periodo-activo .titulo {
+            color: #741b32;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .periodo-activo .nombre {
+            color: #741b32;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .periodo-activo .fechas {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .alerta-periodo {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            color: #991b1b;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
         .campo {
             margin-bottom: 20px;
         }
@@ -89,7 +128,6 @@
             color: #9ca3af;
             cursor: not-allowed;
         }
-
 
         .seccion-responsable {
             margin-top: 30px;
@@ -163,6 +201,11 @@
             transform: translateY(1px);
         }
 
+        .btn-guardar:disabled {
+            background: #b9a4aa;
+            cursor: not-allowed;
+        }
+
         .btn-cancelar {
             display: inline-block;
             padding: 12px 22px;
@@ -186,6 +229,13 @@
             border-top: 1px solid #e5e7eb;
             color: #6b7280;
             font-size: 13px;
+        }
+
+        .ayuda {
+            display: block;
+            margin-top: 6px;
+            color: #82747a;
+            font-size: 12px;
         }
 
         @media (max-width: 600px) {
@@ -221,14 +271,51 @@
 
     <div class="contenedor">
 
+        {{-- ENCABEZADO --}}
         <div class="encabezado">
             <h1>Registrar Alumno</h1>
-            <p>Ingresa los datos del alumno para registrarlo en el sistema escolar.</p>
+
+            <p>
+                Ingresa los datos del alumno para registrarlo en el sistema escolar.
+            </p>
+
+            {{-- PERIODO ESCOLAR ACTIVO --}}
+            @if ($cicloActivo)
+
+                <div class="periodo-activo">
+
+                    <div class="titulo">
+                        PERIODO ESCOLAR ACTIVO
+                    </div>
+
+                    <div class="nombre">
+                        {{ $cicloActivo->nombre }}
+                    </div>
+
+                    <div class="fechas">
+                        {{ \Carbon\Carbon::parse($cicloActivo->fecha_inicio)->locale('es')->translatedFormat('d \d\e F \d\e Y') }}
+                        –
+                        {{ \Carbon\Carbon::parse($cicloActivo->fecha_fin)->locale('es')->translatedFormat('d \d\e F \d\e Y') }}
+                    </div>
+
+                </div>
+
+            @else
+
+                <div class="alerta-periodo">
+                    No existe un periodo escolar activo.
+                    No es posible registrar alumnos hasta que se active un periodo.
+                </div>
+
+            @endif
+
         </div>
 
-        {{-- Errores de validación --}}
+        {{-- ERRORES DE VALIDACIÓN --}}
         @if ($errors->any())
+
             <div class="errores">
+
                 <strong>Se encontraron los siguientes errores:</strong>
 
                 <ul>
@@ -236,17 +323,19 @@
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+
             </div>
+
         @endif
 
         <form action="{{ route('alumnos.store') }}" method="POST">
+
             @csrf
 
-            {{-- Matrícula --}}
+            {{-- MATRÍCULA --}}
             <div class="campo">
-                <label for="matricula">
-                    Matrícula
-                </label>
+
+                <label for="matricula">Matrícula</label>
 
                 <input
                     type="text"
@@ -254,15 +343,16 @@
                     name="matricula"
                     value="{{ old('matricula') }}"
                     placeholder="Ej. 22080109"
+                    maxlength="20"
                     required
                 >
+
             </div>
 
-            {{-- Nombres --}}
+            {{-- NOMBRES --}}
             <div class="campo">
-                <label for="nombres">
-                    Nombres
-                </label>
+
+                <label for="nombres">Nombres</label>
 
                 <input
                     type="text"
@@ -270,15 +360,16 @@
                     name="nombres"
                     value="{{ old('nombres') }}"
                     placeholder="Ingresa los nombres"
+                    maxlength="100"
                     required
                 >
+
             </div>
 
-            {{-- Apellidos --}}
+            {{-- APELLIDOS --}}
             <div class="campo">
-                <label for="apellidos">
-                    Apellidos
-                </label>
+
+                <label for="apellidos">Apellidos</label>
 
                 <input
                     type="text"
@@ -286,15 +377,34 @@
                     name="apellidos"
                     value="{{ old('apellidos') }}"
                     placeholder="Ingresa los apellidos"
+                    maxlength="150"
                     required
                 >
+
             </div>
 
-            {{-- Correo --}}
+            {{-- TELÉFONO DEL ALUMNO --}}
             <div class="campo">
-                <label for="email">
-                    Correo electrónico
-                </label>
+
+                <label for="telefono">Teléfono del alumno</label>
+
+                <input
+                    type="tel"
+                    id="telefono"
+                    name="telefono"
+                    value="{{ old('telefono') }}"
+                    placeholder="Número de teléfono"
+                    maxlength="20"
+                >
+
+                <span class="ayuda">Campo opcional.</span>
+
+            </div>
+
+            {{-- CORREO DEL ALUMNO --}}
+            <div class="campo">
+
+                <label for="email">Correo electrónico</label>
 
                 <input
                     type="email"
@@ -302,37 +412,55 @@
                     name="email"
                     value="{{ old('email') }}"
                     placeholder="ejemplo@correo.com"
+                    maxlength="150"
                     required
                 >
+
             </div>
 
-            {{-- Grado --}}
+            {{-- SEMESTRE --}}
             <div class="campo">
-                <label for="grado">
-                    Grado
-                </label>
 
-                <select id="grado" name="grado" required>
+                <label for="grado">Semestre</label>
+
+                <select
+                    id="grado"
+                    name="grado"
+                    required
+                    {{ !$cicloActivo || empty($semestresDisponibles) ? 'disabled' : '' }}
+                >
+
                     <option value="">
-                        Selecciona un grado
+                        Selecciona un semestre
                     </option>
 
-                    @for ($grado = 1; $grado <= 5; $grado++)
+                    @foreach ($semestresDisponibles as $semestre)
+
                         <option
-                            value="{{ $grado }}"
-                            {{ old('grado') == $grado ? 'selected' : '' }}
+                            value="{{ $semestre }}"
+                            {{ (string) old('grado') === (string) $semestre ? 'selected' : '' }}
                         >
-                            {{ $grado }}°
+                            {{ $semestre }}° semestre
                         </option>
-                    @endfor
+
+                    @endforeach
+
                 </select>
+
+                @if ($cicloActivo && empty($semestresDisponibles))
+
+                    <span class="ayuda">
+                        Este periodo no tiene semestres habilitados.
+                    </span>
+
+                @endif
+
             </div>
 
-            {{-- Grupo --}}
+            {{-- GRUPO --}}
             <div class="campo">
-                <label for="grupo_id">
-                    Grupo
-                </label>
+
+                <label for="grupo_id">Grupo</label>
 
                 <select
                     id="grupo_id"
@@ -340,35 +468,50 @@
                     required
                     disabled
                 >
+
                     <option value="">
-                        Selecciona primero un grado
+                        Selecciona primero un semestre
                     </option>
 
                     @foreach ($grupos as $grupo)
+
                         <option
                             value="{{ $grupo->id }}"
                             data-grado="{{ $grupo->grado }}"
-                            {{ old('grupo_id') == $grupo->id ? 'selected' : '' }}
                         >
+
                             {{ $grupo->nombre }}
+
                             @if ($grupo->especialidad)
                                 - {{ $grupo->especialidad }}
                             @endif
+
                         </option>
+
                     @endforeach
+
                 </select>
+
+                <span class="ayuda">
+                    Los grupos disponibles dependen del semestre y del periodo activo.
+                </span>
+
             </div>
 
-
-            {{-- Datos de madre, padre o tutor --}}
+            {{-- DATOS DEL RESPONSABLE --}}
             <section class="seccion-responsable">
+
                 <h2>Datos de madre, padre o tutor</h2>
+
                 <p class="descripcion">
                     Estos datos son opcionales. Puedes registrarlos ahora o agregarlos posteriormente.
                 </p>
 
+                {{-- NOMBRE --}}
                 <div class="campo">
+
                     <label for="responsable_nombre">Nombre completo</label>
+
                     <input
                         type="text"
                         id="responsable_nombre"
@@ -377,33 +520,58 @@
                         placeholder="Nombre de la madre, padre o tutor"
                         maxlength="150"
                     >
+
                 </div>
 
+                {{-- PARENTESCO --}}
                 <div class="campo">
+
                     <label for="responsable_parentesco">Parentesco</label>
-                    <select id="responsable_parentesco" name="responsable_parentesco">
-                        <option value="">Selecciona el parentesco</option>
-                        <option value="Madre" {{ old('responsable_parentesco') == 'Madre' ? 'selected' : '' }}>Madre</option>
-                        <option value="Padre" {{ old('responsable_parentesco') == 'Padre' ? 'selected' : '' }}>Padre</option>
-                        <option value="Tutor" {{ old('responsable_parentesco') == 'Tutor' ? 'selected' : '' }}>Tutor(a)</option>
-                        <option value="Otro" {{ old('responsable_parentesco') == 'Otro' ? 'selected' : '' }}>Otro</option>
-                    </select>
-                </div>
 
-                <div class="campo">
-                    <label for="responsable_email">Correo electrónico</label>
-                    <input
-                        type="email"
-                        id="responsable_email"
-                        name="responsable_email"
-                        value="{{ old('responsable_email') }}"
-                        placeholder="correo@ejemplo.com"
-                        maxlength="150"
+                    <select
+                        id="responsable_parentesco"
+                        name="responsable_parentesco"
                     >
+
+                        <option value="">Selecciona el parentesco</option>
+
+                        <option
+                            value="Madre"
+                            {{ old('responsable_parentesco') == 'Madre' ? 'selected' : '' }}
+                        >
+                            Madre
+                        </option>
+
+                        <option
+                            value="Padre"
+                            {{ old('responsable_parentesco') == 'Padre' ? 'selected' : '' }}
+                        >
+                            Padre
+                        </option>
+
+                        <option
+                            value="Tutor"
+                            {{ old('responsable_parentesco') == 'Tutor' ? 'selected' : '' }}
+                        >
+                            Tutor(a)
+                        </option>
+
+                        <option
+                            value="Otro"
+                            {{ old('responsable_parentesco') == 'Otro' ? 'selected' : '' }}
+                        >
+                            Otro
+                        </option>
+
+                    </select>
+
                 </div>
 
+                {{-- TELÉFONO DEL RESPONSABLE --}}
                 <div class="campo">
-                    <label for="responsable_telefono">Teléfono</label>
+
+                    <label for="responsable_telefono">Teléfono de contacto</label>
+
                     <input
                         type="tel"
                         id="responsable_telefono"
@@ -412,15 +580,18 @@
                         placeholder="Número de contacto"
                         maxlength="20"
                     >
+
                 </div>
+
             </section>
 
-            {{-- Botones --}}
+            {{-- BOTONES --}}
             <div class="acciones">
 
                 <button
                     type="submit"
                     class="btn-guardar"
+                    {{ !$cicloActivo || empty($semestresDisponibles) ? 'disabled' : '' }}
                 >
                     Guardar Alumno
                 </button>
@@ -437,80 +608,106 @@
         </form>
 
         <div class="nota">
-            Los campos marcados son necesarios para registrar correctamente al alumno.
+            Los datos personales y escolares del alumno son necesarios para completar el registro.
+            Los datos del responsable son opcionales.
         </div>
 
     </div>
 
 </div>
 
-
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
 
-    const gradoSelect = document.getElementById('grado');
-    const grupoSelect = document.getElementById('grupo_id');
+        const semestreSelect = document.getElementById('grado');
+        const grupoSelect = document.getElementById('grupo_id');
 
-    // Guardamos todas las opciones originales
-    const todasLasOpciones = Array.from(
-        grupoSelect.querySelectorAll('option[data-grado]')
-    );
+        // Guardar las opciones originales de los grupos.
+        const todasLasOpciones = Array.from(
+            grupoSelect.querySelectorAll('option[data-grado]')
+        );
 
-    function actualizarGrupos() {
+        // Recuperar los valores anteriores si hubo errores de validación.
+        const grupoAnterior = @json((string) old('grupo_id', ''));
 
-        const gradoSeleccionado = gradoSelect.value;
+        function actualizarGrupos() {
 
-        // Limpiar grupos
-        grupoSelect.innerHTML = '';
+            const semestreSeleccionado = semestreSelect.value;
 
-        // Opción inicial
-        const opcionInicial = document.createElement('option');
+            // Limpiar los grupos anteriores.
+            grupoSelect.innerHTML = '';
 
-        opcionInicial.value = '';
-        opcionInicial.textContent = gradoSeleccionado
-            ? 'Selecciona un grupo'
-            : 'Selecciona primero un grado';
+            const opcionInicial = document.createElement('option');
 
-        grupoSelect.appendChild(opcionInicial);
+            opcionInicial.value = '';
 
-        // Si no hay grado seleccionado
-        if (gradoSeleccionado === '') {
-            grupoSelect.disabled = true;
-            return;
-        }
+            opcionInicial.textContent = semestreSeleccionado
+                ? 'Selecciona un grupo'
+                : 'Selecciona primero un semestre';
 
-        // Agregar solamente los grupos del grado seleccionado
-        todasLasOpciones.forEach(function (opcion) {
+            grupoSelect.appendChild(opcionInicial);
 
-            if (opcion.dataset.grado === gradoSeleccionado) {
+            if (semestreSeleccionado === '') {
+                grupoSelect.disabled = true;
+                return;
+            }
 
-                grupoSelect.appendChild(
-                    opcion.cloneNode(true)
-                );
+            // Agregar únicamente los grupos del semestre seleccionado.
+            let gruposEncontrados = 0;
+
+            todasLasOpciones.forEach(function (opcion) {
+
+                if (opcion.dataset.grado === semestreSeleccionado) {
+
+                    grupoSelect.appendChild(
+                        opcion.cloneNode(true)
+                    );
+
+                    gruposEncontrados++;
+                }
+
+            });
+
+            // Si no existen grupos para el semestre.
+            if (gruposEncontrados === 0) {
+
+                opcionInicial.textContent = 'No hay grupos disponibles';
+
+                grupoSelect.disabled = true;
+
+                return;
+            }
+
+            grupoSelect.disabled = false;
+
+            // Recuperar el grupo anterior únicamente si sigue disponible.
+            if (grupoAnterior !== '') {
+
+                const grupoExiste = Array.from(
+                    grupoSelect.options
+                ).some(function (opcion) {
+                    return opcion.value === grupoAnterior;
+                });
+
+                if (grupoExiste) {
+                    grupoSelect.value = grupoAnterior;
+                }
 
             }
 
+        }
+
+        // Actualizar grupos cuando cambia el semestre.
+        semestreSelect.addEventListener('change', function () {
+            actualizarGrupos();
         });
 
-        grupoSelect.disabled = false;
-
-        // Recuperar grupo seleccionado anteriormente
-        const grupoAnterior = "{{ old('grupo_id') }}";
-
-        if (grupoAnterior !== '') {
-            grupoSelect.value = grupoAnterior;
+        // Inicializar el selector al cargar la página.
+        if (semestreSelect.value !== '') {
+            actualizarGrupos();
         }
-    }
 
-    gradoSelect.addEventListener(
-        'change',
-        actualizarGrupos
-    );
-
-    // Ejecutar al cargar la página si existe un grado anterior
-    if (gradoSelect.value !== '') {
-        actualizarGrupos();
-    }
-
+    });
 </script>
 
 </body>

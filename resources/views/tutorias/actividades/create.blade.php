@@ -3,10 +3,50 @@
 @section('content')
 <style>
     .tutoria-container {
-        max-width: 1100px;
-        margin: 25px auto;
-        padding: 0 15px;
-        color: #4b2633;
+        max-width: 1250px;
+        margin: 28px auto;
+        padding: 0 20px;
+        color: #35232a;
+    }
+
+    .tutoria-page-title {
+        margin: 0 0 20px;
+        color: #7b1e3a;
+        font-size: 27px;
+        font-weight: 750;
+        letter-spacing: -.3px;
+    }
+
+    .form-hint {
+        color: #786a70;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .participants-toolbar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+    }
+
+    .participants-toolbar .form-control {
+        max-width: 360px;
+    }
+
+    .participant-heading {
+        display: grid;
+        grid-template-columns: 34px minmax(220px, 1.5fr) 150px minmax(180px, 1fr);
+        gap: 10px;
+        padding: 10px 12px;
+        background: #f8edf1;
+        color: #7b1e3a;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid #eadde2;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
     }
 
     .tutoria-card {
@@ -93,10 +133,10 @@
 
     .participant {
         display: grid;
-        grid-template-columns: 30px minmax(150px, 1fr) 130px minmax(150px, 1fr);
+        grid-template-columns: 34px minmax(220px, 1.5fr) 150px minmax(180px, 1fr);
         align-items: center;
         gap: 10px;
-        padding: 12px;
+        padding: 11px 12px;
         border-bottom: 1px solid #eee5e9;
     }
 
@@ -190,13 +230,26 @@
             grid-column: auto;
         }
 
+        .participant-heading {
+            display: none;
+        }
+
         .participant {
-            grid-template-columns: 25px 1fr;
+            grid-template-columns: 28px minmax(0, 1fr);
+            gap: 8px;
         }
 
         .participant select,
         .participant input[type="text"] {
             grid-column: 2;
+        }
+
+        .participants-toolbar .form-control {
+            max-width: none;
+        }
+
+        .tutoria-container {
+            padding: 0 12px;
         }
 
         .form-actions {
@@ -212,9 +265,7 @@
 
 <div class="tutoria-container">
 
-    <h2 style="color:#7b1e3a; margin-bottom:20px;">
-        Registrar actividad grupal
-    </h2>
+    <h1 class="tutoria-page-title">Registrar actividad grupal</h1>
 
     <form action="{{ route('tutorias.actividades.store') }}" method="POST">
         @csrf
@@ -251,54 +302,50 @@
                         @enderror
                     </div>
 
-                    {{-- GRUPO --}}
-                    <div class="form-group">
-                        <label>
-                            Grupo <span class="required">*</span>
-                        </label>
-
-                        <select name="grupo_id" id="grupo_id" class="form-control" required>
-                            <option value="">Seleccionar grupo</option>
-
-                            @foreach($grupos as $grupo)
-                                <option
-                                    value="{{ $grupo->id }}"
-                                    data-ciclo="{{ $grupo->ciclo_escolar_id }}"
-                                    {{ old('grupo_id') == $grupo->id ? 'selected' : '' }}
-                                >
-                                    {{ $grupo->grado }}.{{ $grupo->nombre }}
-                                    — {{ $grupo->cicloEscolar?->nombre }}
-                                </option>
-                            @endforeach
-                        </select>
-
-                        @error('grupo_id')
-                            <div class="error-message">{{ $message }}</div>
-                        @enderror
-                    </div>
-
                     {{-- CICLO ESCOLAR --}}
                     <div class="form-group">
-                        <label>
+                        <label for="ciclo_escolar_id">
                             Ciclo escolar <span class="required">*</span>
                         </label>
 
                         <select name="ciclo_escolar_id" id="ciclo_escolar_id"
                                 class="form-control" required>
-
                             <option value="">Seleccionar ciclo escolar</option>
-
                             @foreach($ciclos as $ciclo)
                                 <option
                                     value="{{ $ciclo->id }}"
-                                    {{ old('ciclo_escolar_id') == $ciclo->id ? 'selected' : '' }}
-                                >
+                                    {{ old('ciclo_escolar_id') == $ciclo->id ? 'selected' : '' }}>
                                     {{ $ciclo->nombre }}
                                 </option>
                             @endforeach
                         </select>
+                        <div class="form-hint">Primero selecciona el periodo para cargar sus grupos.</div>
 
                         @error('ciclo_escolar_id')
+                            <div class="error-message">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- GRUPO --}}
+                    <div class="form-group">
+                        <label for="grupo_id">
+                            Grupo <span class="required">*</span>
+                        </label>
+
+                        <select name="grupo_id" id="grupo_id" class="form-control" required
+                                {{ old('ciclo_escolar_id') ? '' : 'disabled' }}>
+                            <option value="">Selecciona primero el ciclo escolar</option>
+                            @foreach($grupos as $grupo)
+                                <option
+                                    value="{{ $grupo->id }}"
+                                    data-ciclo="{{ $grupo->ciclo_escolar_id }}"
+                                    {{ old('grupo_id') == $grupo->id ? 'selected' : '' }}>
+                                    {{ $grupo->grado }}.{{ $grupo->nombre }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('grupo_id')
                             <div class="error-message">{{ $message }}</div>
                         @enderror
                     </div>
@@ -440,14 +487,13 @@
                     </p>
                 </div>
 
-                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
-
+                <div class="participants-toolbar">
                     <input
                         type="text"
                         id="buscarAlumno"
                         class="form-control"
-                        style="max-width:300px;"
                         placeholder="Buscar alumno por nombre o matrícula..."
+                        disabled
                     >
 
                     <button type="button" id="seleccionarTodos"
@@ -459,11 +505,17 @@
                             class="btn-secondary-custom">
                         Quitar selección
                     </button>
-
                 </div>
 
                 <div id="contadorAlumnos" style="margin-bottom:10px; font-size:13px;">
                     Selecciona un grupo para mostrar sus alumnos.
+                </div>
+
+                <div class="participant-heading">
+                    <span></span>
+                    <span>Alumno / matrícula</span>
+                    <span>Asistencia</span>
+                    <span>Observación individual</span>
                 </div>
 
                 <div class="participants-list" id="listaAlumnos">
@@ -547,27 +599,68 @@
 </div>
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
-
     const grupoSelect = document.getElementById('grupo_id');
     const cicloSelect = document.getElementById('ciclo_escolar_id');
-    const alumnos = document.querySelectorAll('.participant');
+    const alumnos = Array.from(document.querySelectorAll('.participant'));
     const buscar = document.getElementById('buscarAlumno');
     const contador = document.getElementById('contadorAlumnos');
+    const seleccionarTodos = document.getElementById('seleccionarTodos');
+    const quitarSeleccion = document.getElementById('quitarSeleccion');
 
-    // Habilitar campos únicamente cuando el alumno está seleccionado.
+    function filtrarOpcionesGrupo() {
+        const cicloSeleccionado = cicloSelect.value;
+        let grupoSeleccionadoValido = false;
+        let gruposDisponibles = 0;
+
+        Array.from(grupoSelect.options).forEach(function (opcion) {
+            if (!opcion.value) {
+                opcion.hidden = false;
+                return;
+            }
+
+            const coincide = cicloSeleccionado !== '' &&
+                opcion.dataset.ciclo === cicloSeleccionado;
+
+            opcion.hidden = !coincide;
+            opcion.disabled = !coincide;
+
+            if (coincide) {
+                gruposDisponibles++;
+                if (opcion.value === grupoSelect.value) {
+                    grupoSeleccionadoValido = true;
+                }
+            }
+        });
+
+        grupoSelect.disabled = cicloSeleccionado === '' || gruposDisponibles === 0;
+
+        if (cicloSeleccionado === '') {
+            grupoSelect.value = '';
+            grupoSelect.options[0].textContent = 'Selecciona primero el ciclo escolar';
+        } else {
+            grupoSelect.options[0].textContent = gruposDisponibles
+                ? 'Seleccionar grupo'
+                : 'No hay grupos registrados en este periodo';
+
+            if (!grupoSeleccionadoValido) {
+                grupoSelect.value = '';
+            }
+        }
+
+        return grupoSeleccionadoValido;
+    }
+
     function sincronizarAlumno(alumno) {
         const checkbox = alumno.querySelector('.check-alumno');
         const campos = alumno.querySelectorAll('select, input[type="text"]');
 
         campos.forEach(function (campo) {
-            campo.disabled = !checkbox.checked;
+            campo.disabled = !checkbox.checked || alumno.classList.contains('hidden-by-filter');
         });
     }
 
     function filtrarAlumnos() {
-
         const grupoSeleccionado = grupoSelect.value;
         const texto = buscar.value.toLowerCase().trim();
 
@@ -575,21 +668,15 @@ document.addEventListener('DOMContentLoaded', function () {
         let seleccionados = 0;
 
         alumnos.forEach(function (alumno) {
-
-            const perteneceGrupo =
-                grupoSeleccionado !== '' &&
+            const perteneceGrupo = grupoSeleccionado !== '' &&
                 alumno.dataset.grupo === grupoSeleccionado;
-
-            const coincideBusqueda =
-                alumno.dataset.texto.includes(texto);
-
+            const coincideBusqueda = alumno.dataset.texto.includes(texto);
             const mostrar = perteneceGrupo && coincideBusqueda;
 
             alumno.classList.toggle('hidden-by-filter', !mostrar);
 
             if (mostrar) {
                 visibles++;
-
                 if (alumno.querySelector('.check-alumno').checked) {
                     seleccionados++;
                 }
@@ -598,54 +685,49 @@ document.addEventListener('DOMContentLoaded', function () {
             sincronizarAlumno(alumno);
         });
 
+        buscar.disabled = grupoSeleccionado === '';
+
         if (grupoSeleccionado === '') {
-            contador.textContent =
-                'Selecciona un grupo para mostrar sus alumnos.';
+            contador.textContent = 'Selecciona un ciclo escolar y un grupo para mostrar sus alumnos.';
         } else {
-            contador.textContent =
-                'Alumnos encontrados: ' + visibles +
+            contador.textContent = 'Alumnos encontrados: ' + visibles +
                 ' | Seleccionados: ' + seleccionados;
+            if (visibles === 0) {
+                contador.textContent += ' | Este grupo no tiene alumnos disponibles en el listado.';
+            }
         }
     }
 
+    cicloSelect.addEventListener('change', function () {
+        // Al cambiar de periodo se limpia el grupo anterior para evitar mezclar ciclos.
+        grupoSelect.value = '';
+        buscar.value = '';
+        filtrarOpcionesGrupo();
+        filtrarAlumnos();
+    });
+
     grupoSelect.addEventListener('change', function () {
-
-        const opcion = grupoSelect.options[grupoSelect.selectedIndex];
-        const cicloId = opcion.dataset.ciclo;
-
-        if (cicloId) {
-            cicloSelect.value = cicloId;
-        }
-
         buscar.value = '';
         filtrarAlumnos();
     });
 
     buscar.addEventListener('input', filtrarAlumnos);
 
-    document.getElementById('seleccionarTodos').addEventListener('click', function () {
-
+    seleccionarTodos.addEventListener('click', function () {
         alumnos.forEach(function (alumno) {
-
             if (!alumno.classList.contains('hidden-by-filter')) {
                 alumno.querySelector('.check-alumno').checked = true;
             }
-
         });
-
         filtrarAlumnos();
     });
 
-    document.getElementById('quitarSeleccion').addEventListener('click', function () {
-
+    quitarSeleccion.addEventListener('click', function () {
         alumnos.forEach(function (alumno) {
-
             if (!alumno.classList.contains('hidden-by-filter')) {
                 alumno.querySelector('.check-alumno').checked = false;
             }
-
         });
-
         filtrarAlumnos();
     });
 
@@ -653,19 +735,19 @@ document.addEventListener('DOMContentLoaded', function () {
         checkbox.addEventListener('change', filtrarAlumnos);
     });
 
-    // Recuperar el grupo seleccionado después de una validación.
-    if (grupoSelect.value) {
-
-        const opcion = grupoSelect.options[grupoSelect.selectedIndex];
-
-        if (opcion.dataset.ciclo) {
-            cicloSelect.value = opcion.dataset.ciclo;
+    // Inicializar respetando los valores recuperados después de una validación.
+    const grupoInicial = grupoSelect.value;
+    if (grupoInicial) {
+        const opcionInicial = grupoSelect.options[grupoSelect.selectedIndex];
+        if (opcionInicial && opcionInicial.dataset.ciclo) {
+            if (!cicloSelect.value) {
+                cicloSelect.value = opcionInicial.dataset.ciclo;
+            }
         }
     }
 
-       // Aplicar estado inicial de los campos.
+    filtrarOpcionesGrupo();
     filtrarAlumnos();
-
 });
 </script>
 

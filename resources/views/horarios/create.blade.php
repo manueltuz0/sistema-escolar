@@ -1,15 +1,9 @@
+
 @extends('layouts.app')
 
 @section('content')
 
 @php
-    $ciclosEscolares = $asignaciones
-        ->pluck('cicloEscolar')
-        ->filter()
-        ->unique('id')
-        ->sortByDesc('fecha_inicio')
-        ->values();
-
     $asignacionesJs = $asignaciones->map(function ($asignacion) {
         return [
             'id' => $asignacion->id,
@@ -223,7 +217,7 @@
 
         <div class="horario-description">
             Selecciona al docente y su materia asignada, después define el día y la duración de la clase.
-            El sistema comprobará los conflictos y asignará automáticamente un aula disponible.
+            El sistema comprobará los conflictos y registrará el horario correspondiente.
         </div>
 
         @if ($errors->any())
@@ -299,61 +293,38 @@
                 </select>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="grado">Grado del grupo</label>
-
-                    <select id="grado" class="form-control" required>
-                        <option value="">Selecciona un grado</option>
-
-                        @foreach ([1, 2, 3, 4, 5, 6] as $gradoDisponible)
-                            <option
-                                value="{{ $gradoDisponible }}"
-                                @selected((string) old('grado') === (string) $gradoDisponible)
-                            >
-                                {{ $gradoDisponible }}°
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="grupo_id">Grupo</label>
-
-                    <select id="grupo_id" class="form-control" required disabled>
-                        <option value="">Selecciona primero un grado</option>
-
-                        @foreach ($grupos as $grupo)
-                            <option
-                                value="{{ $grupo->id }}"
-                                data-grado="{{ $grupo->grado }}"
-                                data-ciclo="{{ $grupo->ciclo_escolar_id }}"
-                            >
-                                {{ $grupo->grado }}° {{ $grupo->nombre }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
             <div class="form-group">
-                <label for="ciclo_escolar_id">Ciclo escolar</label>
+                <label for="grupo_id">Grupo</label>
 
-                <select id="ciclo_escolar_id" class="form-control" required>
-                    <option value="">Selecciona un ciclo escolar</option>
+                <select id="grupo_id" class="form-control" required disabled>
+                    <option value="">Selecciona primero docente, semestre y materia</option>
 
-                    @foreach ($ciclosEscolares as $ciclo)
+                    @foreach ($grupos as $grupo)
                         <option
-                            value="{{ $ciclo->id }}"
-                            @selected((string) old('ciclo_escolar_id') === (string) $ciclo->id)
+                            value="{{ $grupo->id }}"
+                            data-semestre="{{ $grupo->grado }}"
+                            data-ciclo="{{ $grupo->ciclo_escolar_id }}"
                         >
-                            {{ $ciclo->nombre }}
-                            @if ($ciclo->activo)
-                                (Activo)
-                            @endif
+                            {{ $grupo->grado }}° {{ $grupo->nombre }}
                         </option>
                     @endforeach
                 </select>
+
+                <div class="required-note">
+                    Solo aparecerán los grupos correspondientes al semestre seleccionado.
+                </div>
+            </div>
+
+            <div class="info-box" style="display:block">
+                <strong>Periodo escolar de captura</strong><br>
+
+                @if ($asignaciones->isNotEmpty())
+                    {{ $asignaciones->first()->cicloEscolar->nombre ?? 'Periodo activo' }}
+                    — Los horarios nuevos se registran únicamente en el periodo escolar activo.
+                @else
+                    No hay asignaciones de materias en el periodo escolar activo.
+                    Primero registra las asignaciones correspondientes.
+                @endif
             </div>
 
             <div id="asignacionInfo" class="info-box" role="status"></div>
@@ -405,12 +376,6 @@
                 </div>
             </div>
 
-            <div class="info-box" style="display:block">
-                <strong>Asignación automática de aula</strong><br>
-                No necesitas seleccionar un salón. El sistema elegirá uno disponible.
-                Si el docente, el grupo o todas las aulas están ocupados, te mostrará un error.
-            </div>
-
             <div class="buttons">
                 <button type="submit" class="btn btn-primary">
                     Guardar horario
@@ -420,6 +385,7 @@
                     Cancelar
                 </a>
             </div>
+
         </form>
     </div>
 </div>
@@ -428,12 +394,16 @@
 const asignaciones = {{ Illuminate\Support\Js::from($asignacionesJs) }};
 
 document.addEventListener('DOMContentLoaded', function () {
+
     const docenteSelect = document.getElementById('docente_id');
     const semestreSelect = document.getElementById('semestre');
     const materiaSelect = document.getElementById('materia_id');
-    const gradoSelect = document.getElementById('grado');
     const grupoSelect = document.getElementById('grupo_id');
-    const cicloSelect = document.getElementById('ciclo_escolar_id');
+
+    const cicloActivoId = asignaciones.length
+        ? String(asignaciones[0].ciclo_escolar_id)
+        : '';
+
     const asignacionInput = document.getElementById('asignacion_materia_id');
     const asignacionInfo = document.getElementById('asignacionInfo');
     const form = document.getElementById('horarioForm');
@@ -442,9 +412,7 @@ document.addEventListener('DOMContentLoaded', function () {
         docente: @json(old('docente_id', '')),
         semestre: @json(old('semestre', '')),
         materia: @json(old('materia_id', '')),
-        grado: @json(old('grado', '')),
-        grupo: @json(old('grupo_id', '')),
-        ciclo: @json(old('ciclo_escolar_id', ''))
+        grupo: @json(old('grupo_id', ''))
     };
 
     function mostrarMensaje(mensaje, esError = false) {
@@ -460,12 +428,14 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function filtrarSemestres() {
+
         const docenteId = docenteSelect.value;
         const semestreAnterior = semestreSelect.value || valoresAnteriores.semestre;
 
         semestreSelect.innerHTML = '';
 
         const opcionInicial = document.createElement('option');
+
         opcionInicial.value = '';
         opcionInicial.textContent = docenteId
             ? 'Selecciona un semestre'
@@ -477,6 +447,7 @@ document.addEventListener('DOMContentLoaded', function () {
             asignaciones
                 .filter(item =>
                     String(item.docente_id) === String(docenteId) &&
+                    String(item.ciclo_escolar_id) === cicloActivoId &&
                     item.semestre !== null &&
                     item.semestre !== ''
                 )
@@ -484,8 +455,11 @@ document.addEventListener('DOMContentLoaded', function () {
         )].sort((a, b) => a - b);
 
         semestres.forEach(function (semestre) {
+
             const opcion = document.createElement('option');
+
             opcion.value = String(semestre);
+
             opcion.textContent = semestre === 1
                 ? '1.er semestre'
                 : semestre + '.º semestre';
@@ -505,9 +479,11 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         filtrarMaterias();
+        filtrarGrupos();
     }
 
     function filtrarMaterias() {
+
         const docenteId = docenteSelect.value;
         const semestre = semestreSelect.value;
         const materiaAnterior = materiaSelect.value || valoresAnteriores.materia;
@@ -515,13 +491,16 @@ document.addEventListener('DOMContentLoaded', function () {
         materiaSelect.value = '';
 
         Array.from(materiaSelect.options).forEach(function (option) {
+
             if (!option.value) {
                 option.hidden = false;
                 return;
             }
 
             const tieneAsignacion = asignaciones.some(function (item) {
+
                 return String(item.docente_id) === String(docenteId)
+                    && String(item.ciclo_escolar_id) === cicloActivoId
                     && String(item.semestre) === String(semestre)
                     && String(item.materia_id) === String(option.value);
             });
@@ -552,26 +531,32 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function filtrarGrupos() {
-        const grado = gradoSelect.value;
-        const ciclo = cicloSelect.value;
+
+        const semestre = semestreSelect.value;
         const grupoAnterior = grupoSelect.value || valoresAnteriores.grupo;
 
         grupoSelect.value = '';
 
         Array.from(grupoSelect.options).forEach(function (option) {
+
             if (!option.value) {
                 option.hidden = false;
                 return;
             }
 
-            const coincideGrado = String(option.dataset.grado) === String(grado);
-            const coincideCiclo = !ciclo ||
-                String(option.dataset.ciclo) === String(ciclo);
+            const coincideSemestre = String(option.dataset.semestre) === String(semestre);
 
-            option.hidden = !(coincideGrado && coincideCiclo);
+            const coincideCiclo = cicloActivoId !== '' &&
+                String(option.dataset.ciclo) === cicloActivoId;
+
+            option.hidden = !(coincideSemestre && coincideCiclo);
         });
 
-        grupoSelect.disabled = !grado;
+        grupoSelect.disabled = !semestre;
+
+        grupoSelect.options[0].textContent = semestre
+            ? 'Selecciona un grupo'
+            : 'Selecciona primero un semestre';
 
         if (Array.from(grupoSelect.options).some(option =>
             option.value === String(grupoAnterior) && !option.hidden
@@ -583,6 +568,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function buscarAsignacion() {
+
         asignacionInput.value = '';
         limpiarMensaje();
 
@@ -590,25 +576,27 @@ document.addEventListener('DOMContentLoaded', function () {
         const semestre = semestreSelect.value;
         const materiaId = materiaSelect.value;
         const grupoId = grupoSelect.value;
-        const cicloId = cicloSelect.value;
 
-        if (!docenteId || !semestre || !materiaId || !grupoId || !cicloId) {
+        if (!docenteId || !semestre || !materiaId || !grupoId || !cicloActivoId) {
             return;
         }
 
         const asignacion = asignaciones.find(function (item) {
+
             return String(item.docente_id) === String(docenteId)
                 && String(item.semestre) === String(semestre)
                 && String(item.materia_id) === String(materiaId)
                 && String(item.grupo_id) === String(grupoId)
-                && String(item.ciclo_escolar_id) === String(cicloId);
+                && String(item.ciclo_escolar_id) === cicloActivoId;
         });
 
         if (!asignacion) {
+
             mostrarMensaje(
                 'No existe una asignación para esta combinación de docente, materia, grupo y ciclo escolar. Revisa el módulo Asignar Materia.',
                 true
             );
+
             return;
         }
 
@@ -623,38 +611,42 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     docenteSelect.addEventListener('change', function () {
+
         valoresAnteriores.semestre = '';
         valoresAnteriores.materia = '';
+        valoresAnteriores.grupo = '';
+
         filtrarSemestres();
     });
 
     semestreSelect.addEventListener('change', function () {
+
         valoresAnteriores.materia = '';
+        valoresAnteriores.grupo = '';
+
         filtrarMaterias();
+        filtrarGrupos();
     });
 
     materiaSelect.addEventListener('change', buscarAsignacion);
-    gradoSelect.addEventListener('change', function () {
-        valoresAnteriores.grupo = '';
-        filtrarGrupos();
-    });
 
     grupoSelect.addEventListener('change', function () {
+
         valoresAnteriores.grupo = '';
+
         buscarAsignacion();
     });
 
-    cicloSelect.addEventListener('change', function () {
-        valoresAnteriores.grupo = '';
-        filtrarGrupos();
-    });
-
     form.addEventListener('submit', function (event) {
-        if (!asignacionInput.value) {
+
+        if (!asignaciones.length || !asignacionInput.value) {
+
             event.preventDefault();
 
             mostrarMensaje(
-                'Selecciona una combinación que tenga una asignación de materia registrada antes de guardar el horario.',
+                !asignaciones.length
+                    ? 'No hay asignaciones de materias en el periodo activo. Registra primero una asignación.'
+                    : 'Selecciona una combinación que tenga una asignación de materia registrada antes de guardar el horario.',
                 true
             );
 
@@ -666,11 +658,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Restaurar las selecciones anteriores si hubo errores de validación.
-    docenteSelect.value = valoresAnteriores.docente;
-    gradoSelect.value = valoresAnteriores.grado;
-    cicloSelect.value = valoresAnteriores.ciclo;
 
-    filtrarGrupos();
+    docenteSelect.value = valoresAnteriores.docente;
+
     filtrarSemestres();
 
     if (valoresAnteriores.grupo) {
@@ -678,6 +668,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     buscarAsignacion();
+
 });
 </script>
 

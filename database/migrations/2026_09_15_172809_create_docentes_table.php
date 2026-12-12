@@ -18,7 +18,6 @@ public function up(): void
         $table->string('apellidos', 150);
         $table->string('email', 150)->unique();
         $table->string('telefono', 20)->nullable();
-        $table->string('especialidad', 100)->nullable();
         $table->timestamps();
     });
 }

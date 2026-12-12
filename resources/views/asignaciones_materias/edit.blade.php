@@ -1,229 +1,336 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Editar Asignación</title>
-
+<x-app-layout>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            margin: 0;
-            padding: 30px;
+        :root {
+            --vino: #7B1E3A;
+            --vino-oscuro: #5D142B;
+            --vino-claro: #F8F4F5;
+            --borde: #E7D9DE;
+            --texto: #33262B;
+            --muted: #786A70;
         }
 
         .contenedor {
-            max-width: 650px;
+            max-width: 850px;
             margin: auto;
+            padding: 25px 20px 40px;
+            color: var(--texto);
+        }
+
+        .panel {
             background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border: 1px solid var(--borde);
+            border-top: 5px solid var(--vino);
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(65, 18, 36, .05);
+            padding: 24px;
         }
 
         h1 {
-            color: #333;
-            margin-bottom: 25px;
+            margin: 0 0 7px;
+            color: var(--vino);
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .descripcion {
+            margin: 0 0 22px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo.completo {
+            grid-column: 1 / -1;
         }
 
         label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-weight: bold;
+            font-size: 12px;
+            font-weight: 800;
         }
 
         select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid #D8C8CE;
+            border-radius: 7px;
+            background: white;
+            color: var(--texto);
+            font-size: 13px;
             box-sizing: border-box;
         }
 
-        .botones {
-            margin-top: 25px;
+        select:focus {
+            outline: 2px solid #E8C8D3;
+            border-color: var(--vino);
         }
 
-        .boton {
-            display: inline-block;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            text-decoration: none;
-            cursor: pointer;
-            font-size: 14px;
+        .ayuda {
+            color: var(--muted);
+            font-size: 11px;
         }
 
-        .guardar {
-            background-color: #198754;
-            color: white;
-        }
-
-        .regresar {
-            background-color: #6c757d;
-            color: white;
-            margin-left: 8px;
+        .periodo {
+            padding: 12px 14px;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            background: var(--vino-claro);
+            color: var(--vino);
+            font-size: 13px;
+            font-weight: 800;
         }
 
         .errores {
-            background-color: #f8d7da;
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border: 1px solid #F1BFC5;
+            border-radius: 8px;
+            background: #FDECEF;
             color: #842029;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 15px;
+            font-size: 13px;
         }
 
         .errores ul {
             margin: 0;
             padding-left: 20px;
         }
+
+        .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 24px;
+        }
+
+        .boton {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border: 1px solid var(--vino);
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .guardar {
+            background: var(--vino);
+            color: white;
+        }
+
+        .guardar:hover {
+            background: var(--vino-oscuro);
+        }
+
+        .regresar {
+            background: white;
+            color: var(--vino);
+        }
+
+        @media (max-width: 650px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campo.completo {
+                grid-column: auto;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .boton {
+                width: 100%;
+            }
+        }
     </style>
-</head>
 
-<body>
+    <div class="contenedor">
 
-<div class="contenedor">
+        <section class="panel">
 
-    <h1>Editar Asignación</h1>
+            <h1>Editar asignación de materia</h1>
 
-    @if($errors->any())
-        <div class="errores">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+            <p class="descripcion">
+                Modifica los datos de la asignación correspondiente al periodo activo.
+            </p>
 
-    <form
-        action="{{ route('asignaciones_materias.update', $asignacion->id) }}"
-        method="POST">
+            @if($errors->any())
+                <div class="errores">
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-        @csrf
-        @method('PUT')
+            <form
+                action="{{ route('asignaciones_materias.update', $asignacion->id) }}"
+                method="POST"
+            >
+                @csrf
+                @method('PUT')
 
-        <label for="docente_id">Docente:</label>
+                <div class="grid">
 
-        <select name="docente_id" id="docente_id" required>
+                    <div class="campo completo">
 
-            <option value="">Selecciona un docente</option>
+                        <label>Periodo escolar</label>
 
-            @foreach($docentes as $docente)
+                        <div class="periodo">
+                            {{ $ciclo->nombre }}
 
-                <option
-                    value="{{ $docente->id }}"
-                    {{ $asignacion->docente_id == $docente->id ? 'selected' : '' }}>
+                            <span style="font-weight: normal;">
+                                — {{ $ciclo->fecha_inicio?->format('d/m/Y') }}
+                                al {{ $ciclo->fecha_fin?->format('d/m/Y') }}
+                            </span>
+                        </div>
 
-                    {{ $docente->nombres }}
-                    {{ $docente->apellidos }}
+                        <span class="ayuda">
+                            El periodo no se puede cambiar desde la edición de una asignación.
+                        </span>
 
-                </option>
+                    </div>
 
-            @endforeach
+                    <div class="campo">
 
-        </select>
+                        <label for="docente_id">Docente</label>
 
+                        <select
+                            name="docente_id"
+                            id="docente_id"
+                            required
+                        >
+                            <option value="">Selecciona un docente</option>
 
-        <label for="materia_id">Materia:</label>
+                            @foreach($docentes as $docente)
 
-        <select name="materia_id" id="materia_id" required>
+                                <option
+                                    value="{{ $docente->id }}"
+                                    @selected(
+                                        (string) old('docente_id', $asignacion->docente_id)
+                                        === (string) $docente->id
+                                    )
+                                >
+                                    {{ $docente->apellidos }},
+                                    {{ $docente->nombres }}
+                                </option>
 
-            <option value="">Selecciona una materia</option>
+                            @endforeach
 
-            @foreach($materias as $materia)
+                        </select>
 
-                <option
-                    value="{{ $materia->id }}"
-                    {{ $asignacion->materia_id == $materia->id ? 'selected' : '' }}>
+                    </div>
 
-                    {{ $materia->clave }}
-                    -
-                    {{ $materia->nombre }}
+                    <div class="campo">
 
-                </option>
+                        <label for="materia_id">Materia</label>
 
-            @endforeach
+                        <select
+                            name="materia_id"
+                            id="materia_id"
+                            required
+                        >
+                            <option value="">Selecciona una materia</option>
 
-        </select>
+                            @foreach($materias as $materia)
 
+                                <option
+                                    value="{{ $materia->id }}"
+                                    data-semestre="{{ $materia->semestre }}"
+                                    @selected(
+                                        (string) old('materia_id', $asignacion->materia_id)
+                                        === (string) $materia->id
+                                    )
+                                >
+                                    {{ $materia->clave }} -
+                                    {{ $materia->nombre }}
+                                    ({{ $materia->semestre }}°)
+                                </option>
 
-        <label for="grupo_id">Grupo:</label>
+                            @endforeach
 
-        <select name="grupo_id" id="grupo_id" required>
+                        </select>
 
-            <option value="">Selecciona un grupo</option>
+                    </div>
 
-            @foreach($grupos as $grupo)
+                    <div class="campo completo">
 
-                <option
-                    value="{{ $grupo->id }}"
-                    {{ $asignacion->grupo_id == $grupo->id ? 'selected' : '' }}>
+                        <label for="grupo_id">Grupo</label>
 
-                    {{ $grupo->grado }}°
-                    {{ $grupo->nombre }}
+                        <select
+                            name="grupo_id"
+                            id="grupo_id"
+                            required
+                        >
+                            <option value="">Selecciona un grupo</option>
 
-                    @if($grupo->especialidad)
-                        - {{ $grupo->especialidad }}
-                    @endif
+                            @foreach($grupos as $grupo)
 
-                </option>
+                                <option
+                                    value="{{ $grupo->id }}"
+                                    data-semestre="{{ $grupo->grado }}"
+                                    @selected(
+                                        (string) old('grupo_id', $asignacion->grupo_id)
+                                        === (string) $grupo->id
+                                    )
+                                >
+                                    {{ $grupo->grado }}° {{ $grupo->nombre }}
 
-            @endforeach
+                                    @if($grupo->especialidad)
+                                        - {{ $grupo->especialidad }}
+                                    @endif
+                                </option>
 
-        </select>
+                            @endforeach
 
+                        </select>
 
-        <label for="ciclo_escolar_id">Ciclo Escolar:</label>
+                        <span class="ayuda">
+                            Solo aparecen grupos del periodo de esta asignación
+                            y de semestres permitidos.
+                        </span>
 
-        <select
-            name="ciclo_escolar_id"
-            id="ciclo_escolar_id"
-            required>
+                    </div>
 
-            <option value="">Selecciona un ciclo escolar</option>
+                </div>
 
-            @foreach($ciclosEscolares as $ciclo)
+                <div class="botones">
 
-                <option
-                    value="{{ $ciclo->id }}"
-                    {{ $asignacion->ciclo_escolar_id == $ciclo->id ? 'selected' : '' }}>
+                    <button type="submit" class="boton guardar">
+                        Guardar cambios
+                    </button>
 
-                    {{ $ciclo->nombre }}
+                    <a
+                        href="{{ route('asignaciones_materias.index', [
+                            'ciclo_escolar_id' => $asignacion->ciclo_escolar_id
+                        ]) }}"
+                        class="boton regresar"
+                    >
+                        Cancelar
+                    </a>
 
-                    @if($ciclo->activo)
-                        (Activo)
-                    @endif
+                </div>
 
-                </option>
+            </form>
 
-            @endforeach
+        </section>
 
-        </select>
+    </div>
 
-
-        <div class="botones">
-
-            <button type="submit" class="boton guardar">
-                Actualizar Asignación
-            </button>
-
-            <a
-                href="{{ route('asignaciones_materias.index') }}"
-                class="boton regresar">
-
-                Regresar
-
-            </a>
-
-        </div>
-
-    </form>
-
-</div>
-
-</body>
-</html>
+</x-app-layout>

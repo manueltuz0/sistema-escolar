@@ -95,6 +95,7 @@
             box-shadow: 0 5px 20px rgba(40,20,25,.06);
         }
 
+        /* BARRA DEL TÍTULO, BUSCADOR Y FILTRO */
         .alumnos-toolbar {
             display: flex;
             align-items: center;
@@ -117,20 +118,68 @@
             font-size: 13px;
         }
 
+        /* SELECTOR DE CICLO ESCOLAR */
+        .form-ciclo {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            width: 245px;
+            min-width: 220px;
+        }
+
+        .form-ciclo label {
+            color: #751f35;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .filtro-ciclo {
+            width: 100%;
+            height: 42px;
+            padding: 0 10px;
+            border: 1px solid #ddcbd1;
+            border-radius: 9px;
+            background: #fff;
+            color: #51464a;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .filtro-ciclo:focus {
+            border-color: #8b2942;
+            box-shadow: 0 0 0 3px rgba(139,41,66,.12);
+        }
+
+        /* BUSCADOR Y FILTRO EN UNA SOLA LÍNEA */
+        .controles-alumnos {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            width: min(100%, 850px);
+            flex-shrink: 0;
+        }
+
         .buscador {
             position: relative;
-            width: min(100%, 360px);
+            flex: 1;
+            min-width: 180px;
         }
 
         .buscador input {
+            display: block;
             width: 100%;
-            padding: 12px 14px 12px 42px;
+            height: 42px;
+            padding: 10px 12px 10px 38px;
             border: 1px solid #ddcbd1;
             border-radius: 9px;
             background: #fff;
             color: #35111d;
-            font-size: 14px;
+            font-size: 13px;
             outline: none;
+            box-sizing: border-box;
         }
 
         .buscador input:focus {
@@ -140,13 +189,34 @@
 
         .icono-busqueda {
             position: absolute;
-            left: 14px;
+            left: 13px;
             top: 50%;
             transform: translateY(-50%);
             color: #8b2942;
             pointer-events: none;
         }
 
+        .filtro-estado {
+            width: 150px;
+            min-width: 150px;
+            height: 42px;
+            padding: 0 10px;
+            border: 1px solid #ddcbd1;
+            border-radius: 9px;
+            background: #fff;
+            color: #51464a;
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        .filtro-estado:focus {
+            border-color: #8b2942;
+            box-shadow: 0 0 0 3px rgba(139,41,66,.12);
+        }
+
+        /* TABLA */
         .tabla-contenedor {
             width: 100%;
             overflow-x: auto;
@@ -235,6 +305,18 @@
             color: #51464a;
         }
 
+        /* ESTADOS DEL ALUMNO */
+.etiqueta-activo {
+    background: #d1fae5;
+    color: #087443;
+}
+
+.etiqueta-egresado {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+        
+
         .acciones {
             display: flex;
             align-items: center;
@@ -314,6 +396,82 @@
             color: #751f35;
         }
 
+        /* IMPORTACIÓN DE EXCEL */
+        .importar-card {
+            background: #fff;
+            border: 1px solid #eadde1;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(40,20,25,.04);
+        }
+
+        .importar-card h3 {
+            color: #711b32;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 8px;
+        }
+
+        .importar-card p {
+            color: #6b6064;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .form-importar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-importar input[type="file"] {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            padding: 8px;
+        }
+
+        .btn-importar {
+            background: #711b32;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            padding: 10px 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-importar:hover {
+            background: #591527;
+        }
+
+        .error-importacion {
+            color: #b42335;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .alerta-importacion {
+            background: #fff8e8;
+            border: 1px solid #ead39a;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+
+        .alerta-importacion strong {
+            color: #805500;
+        }
+
+        .alerta-importacion ul {
+            margin: 10px 0 0 20px;
+            list-style: disc;
+            color: #684d16;
+        }
+
+        /* RESPONSIVE */
         @media (max-width: 850px) {
             .alumnos-page {
                 padding: 20px 14px;
@@ -339,8 +497,14 @@
                 flex-direction: column;
             }
 
-            .buscador {
+            .controles-alumnos {
                 width: 100%;
+                max-width: none;
+            }
+
+            .form-ciclo {
+                width: 100%;
+                min-width: 0;
             }
         }
 
@@ -355,264 +519,519 @@
                 width: 100%;
             }
 
+            .controles-alumnos {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .buscador {
+                width: 100%;
+            }
+
+            .filtro-estado {
+                width: 100%;
+            }
+
             .contador {
                 align-items: flex-start;
                 flex-direction: column;
             }
         }
+
+        .resumen-alumnos {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .resumen-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 17px;
+            border: 1px solid #eadde1;
+            border-radius: 12px;
+            background: #fff;
+            color: #35111d;
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(40,20,25,.04);
+            transition: .2s;
+        }
+
+        .resumen-card:hover {
+            border-color: #8b2942;
+            transform: translateY(-2px);
+        }
+
+        .resumen-icono {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            border-radius: 10px;
+            background: #f7edf0;
+            color: #751f35;
+            font-size: 20px;
+        }
+
+        .resumen-texto {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .resumen-texto strong { font-size: 13px; }
+        .resumen-texto small { color: #82747a; font-size: 11px; }
+        .resumen-numero { color: #751f35; font-size: 22px; }
+
+        .panel-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 20px 24px;
+        }
+
+        .panel-heading h3 {
+            margin: 0;
+            color: #35111d;
+            font-size: 17px;
+            font-weight: 750;
+        }
+
+        .panel-heading p {
+            margin: 5px 0 0;
+            color: #82747a;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1000px) {
+            .resumen-alumnos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 650px) {
+            .resumen-alumnos { grid-template-columns: 1fr; }
+            .panel-heading { align-items: stretch; flex-direction: column; }
+        }
+
     </style>
 
     <div class="alumnos-page">
 
-        {{-- ENCABEZADO --}}
-        <header class="alumnos-header">
-            <div>
-                <h1>Gestión de Alumnos</h1>
-                <p>Administra y consulta la información de los alumnos registrados.</p>
+    @php
+        $esConsultaHistorica = $cicloSeleccionado && !$cicloSeleccionado->activo;
+
+        $seccionesAlumnos = [
+            'nuevo' => [
+                'titulo' => 'Nuevo ingreso',
+                'descripcion' => 'Alumnos de primera inscripción en primer semestre.',
+                'coleccion' => $alumnosNuevoIngreso,
+            ],
+            'activos' => [
+                'titulo' => 'Alumnos activos',
+                'descripcion' => 'Alumnos inscritos en el periodo escolar activo.',
+                'coleccion' => $alumnosActivos,
+            ],
+            'egresados' => [
+                'titulo' => 'Egresados',
+                'descripcion' => 'Alumnos que concluyeron su trayectoria escolar.',
+                'coleccion' => $alumnosEgresados,
+            ],
+            'historial' => [
+                'titulo' => 'Consulta por periodo escolar',
+                'descripcion' => 'Consulta los alumnos que estuvieron inscritos en el periodo escolar seleccionado.',
+                'coleccion' => $alumnos,
+            ],
+        ];
+
+        $seccionInicial = request('seccion', $esConsultaHistorica ? 'historial' : 'activos');
+        if (!array_key_exists($seccionInicial, $seccionesAlumnos)) {
+            $seccionInicial = $esConsultaHistorica ? 'historial' : 'activos';
+        }
+    @endphp
+
+    {{-- ENCABEZADO --}}
+    <header class="alumnos-header">
+        <div>
+            <h1>Gestión de Alumnos</h1>
+            <p>Administra los ingresos, alumnos activos, egresados y consulta la trayectoria escolar.</p>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                <span class="etiqueta" style="background:rgba(255,255,255,.16);color:#fff;">
+                    Ciclo anual: {{ $cicloAnualActivo?->nombre ?? 'Sin ciclo anual activo' }}
+                </span>
+                <span class="etiqueta" style="background:rgba(255,255,255,.16);color:#fff;">
+                    Periodo: {{ $cicloActivo?->nombre ?? 'Sin periodo activo' }}
+                </span>
             </div>
+        </div>
 
-            <div class="alumnos-header-acciones">
-                <a href="{{ route('alumnos.exportar') }}"
-                   class="btn-exportar">
-                    <span aria-hidden="true">↓</span>
-                    Exportar a Excel
-                </a>
-                
-{{-- Formulario para importar alumnos desde Excel --}}
-<div style="background:#fff; border:1px solid #eadde1; border-radius:12px; padding:18px; margin-bottom:20px;">
-    <h3 style="color:#711b32; font-size:17px; font-weight:700; margin-bottom:8px;">
-        Importar alumnos desde Excel
-    </h3>
+        <div class="alumnos-header-acciones">
+            <a href="{{ route('promocion.index') }}" class="btn-registrar">
+                <span aria-hidden="true">🎓</span> Promoción
+            </a>
 
-    <p style="color:#6b6064; font-size:13px; margin-bottom:14px;">
-        Selecciona el archivo Excel con los alumnos de los seis semestres.
-    </p>
+            <a href="{{ route('ciclos-anuales.index') }}" class="btn-registrar">
+                <span aria-hidden="true">📆</span> Ciclos anuales
+            </a>
 
-    <form action="{{ route('alumnos.importar') }}"
-          method="POST"
-          enctype="multipart/form-data"
-          style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
-        @csrf
+            <a href="{{ route('ciclos-escolares.index') }}" class="btn-registrar">
+                <span aria-hidden="true">📅</span> Periodos escolares
+            </a>
 
-        <input
-            type="file"
-            name="archivo"
-            accept=".xlsx,.xls,.csv"
-            required
-            style="max-width:100%; border:1px solid #ddd; border-radius:7px; padding:8px;"
-        >
+            <a href="{{ route('alumnos.exportar') }}" class="btn-exportar">
+                <span aria-hidden="true">↓</span> Exportar a Excel
+            </a>
 
-        <button
-            type="submit"
-            style="background:#711b32; color:white; border:0; border-radius:7px; padding:10px 16px; font-weight:700; cursor:pointer;"
-        >
-            Importar Excel
+            <a href="{{ route('alumnos.create') }}" class="btn-registrar">
+                <span aria-hidden="true">＋</span> Registrar alumno
+            </a>
+        </div>
+    </header>
+
+    {{-- RESUMEN --}}
+    <section class="resumen-alumnos">
+        <button type="button" class="resumen-card" data-ir-seccion="nuevo">
+            <span class="resumen-icono">＋</span>
+            <span class="resumen-texto">
+                <strong>Nuevo ingreso</strong>
+                <small>Primera inscripción · 1.er semestre</small>
+            </span>
+            <strong class="resumen-numero">{{ $totalNuevoIngreso }}</strong>
         </button>
-    </form>
 
-    @error('archivo')
-        <p style="color:#b42335; font-size:13px; margin-top:10px;">
-            {{ $message }}
-        </p>
-    @enderror
-</div>
+        <button type="button" class="resumen-card" data-ir-seccion="activos">
+            <span class="resumen-icono">👥</span>
+            <span class="resumen-texto">
+                <strong>Alumnos activos</strong>
+                <small>Inscritos en el periodo actual</small>
+            </span>
+            <strong class="resumen-numero">{{ $totalActivos }}</strong>
+        </button>
 
-@if (session('errores_importacion'))
-    <div style="background:#fff8e8; border:1px solid #ead39a; border-radius:8px; padding:14px; margin-bottom:18px;">
-        <strong style="color:#805500;">Filas que no se importaron:</strong>
+        <button type="button" class="resumen-card" data-ir-seccion="egresados">
+            <span class="resumen-icono">🎓</span>
+            <span class="resumen-texto">
+                <strong>Egresados</strong>
+                <small>Estado de egreso</small>
+            </span>
+            <strong class="resumen-numero">{{ $totalEgresados }}</strong>
+        </button>
 
-        <ul style="margin:10px 0 0 20px; list-style:disc; color:#684d16;">
-            @foreach (session('errores_importacion') as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
+        <button type="button" class="resumen-card" data-ir-seccion="historial">
+            <span class="resumen-icono">↺</span>
+            <span class="resumen-texto">
+                <strong>Consulta por periodo</strong>
+<small>Alumnos de un periodo escolar</small>
+            </span>
+            <strong class="resumen-numero">{{ $totalHistorico }}</strong>
+        </button>
+    </section>
+
+    {{-- IMPORTAR ALUMNOS DESDE EXCEL --}}
+    <div class="importar-card">
+        <h3>Importar alumnos desde Excel</h3>
+        <p>Selecciona el archivo Excel con los datos de los alumnos y sus responsables. La importación utiliza los grupos y el periodo escolar activo.</p>
+
+        <form action="{{ route('alumnos.importar') }}"
+              method="POST"
+              enctype="multipart/form-data"
+              class="form-importar">
+            @csrf
+            <input type="file" name="archivo" accept=".xlsx,.xls,.csv" required>
+            <button type="submit" class="btn-importar">Importar Excel</button>
+        </form>
+
+        @error('archivo')
+            <p class="error-importacion">{{ $message }}</p>
+        @enderror
     </div>
-@endif
 
+    {{-- MENSAJES --}}
+    @if (session('errores_importacion'))
+        <div class="alerta-importacion">
+            <strong>Filas que no se importaron:</strong>
+            <ul>
+                @foreach (session('errores_importacion') as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-                <a href="{{ route('alumnos.create') }}"
-                   class="btn-registrar">
-                    <span aria-hidden="true">＋</span>
-                    Registrar alumno
-                </a>
+    @if (session('success'))
+        <div class="mensaje" role="status">{{ session('success') }}</div>
+    @endif
+
+    @if (session('error'))
+        <div class="alerta-importacion" role="alert">{{ session('error') }}</div>
+    @endif
+
+    {{-- SECCIONES --}}
+    <section class="alumnos-card">
+        <div class="alumnos-toolbar">
+            <div>
+                <h2>Directorio escolar</h2>
+                <p class="subtitulo-tabla">
+                    @if ($cicloActivo)
+                        Periodo activo: <strong>{{ $cicloActivo->nombre }}</strong>
+                        @if ($cicloAnualActivo)
+                            · Ciclo anual: <strong>{{ $cicloAnualActivo->nombre }}</strong>
+                        @endif
+                    @else
+                        No hay un periodo escolar activo.
+                    @endif
+                </p>
             </div>
-        </header>
 
-        {{-- MENSAJE DE ÉXITO --}}
-        @if (session('success'))
-            <div class="mensaje" role="status">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        {{-- TABLA DE ALUMNOS --}}
-        <section class="alumnos-card">
-            <div class="alumnos-toolbar">
-                <div>
-                    <h2>Alumnos registrados</h2>
-                    <p class="subtitulo-tabla">
-                        Consulta y administra los registros del plantel.
-                    </p>
-                </div>
+            <form method="GET" action="{{ route('alumnos.index') }}" class="controles-alumnos">
+                <input type="hidden" name="ciclo_escolar_id" value="{{ $cicloSeleccionado?->id }}">
+                <input type="hidden" name="seccion" id="seccionFiltro" value="{{ $seccionInicial }}">
 
                 <div class="buscador">
                     <span class="icono-busqueda" aria-hidden="true">⌕</span>
-                    <input
-                        type="search"
-                        id="buscador"
-                        placeholder="Buscar por nombre, matrícula, correo o grupo..."
-                        autocomplete="off"
-                        aria-label="Buscar alumnos"
-                    >
+                    <input type="search"
+                           name="buscar"
+                           id="buscador"
+                           value="{{ $busqueda }}"
+                           placeholder="Buscar por nombre, matrícula, correo..."
+                           autocomplete="off"
+                           aria-label="Buscar alumnos">
                 </div>
-            </div>
 
-            <div class="tabla-contenedor">
-                <table class="tabla-alumnos" id="tablaAlumnos">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Matrícula</th>
-                            <th>Nombre completo</th>
-                            <th>Correo</th>
-                            <th>Grado</th>
-                            <th>Grupo</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
+                <select name="grado" id="filtroGrado" class="filtro-estado" aria-label="Filtrar por semestre">
+                    <option value="">Todos los semestres</option>
+                    @foreach ([1, 2, 3, 4, 5, 6] as $semestre)
+                        <option value="{{ $semestre }}" @selected((string) $grado === (string) $semestre)>
+                            {{ $semestre }}° semestre
+                        </option>
+                    @endforeach
+                </select>
 
-                    <tbody id="cuerpoAlumnos">
-                        @forelse ($alumnos as $alumno)
-                            <tr class="fila-alumno">
-                                <td>
-                                    <span class="id-alumno">{{ $alumno->id }}</span>
-                                </td>
+                <select name="grupo" id="filtroGrupo" class="filtro-estado" aria-label="Filtrar por grupo">
+                    <option value="">Todos los grupos</option>
+                    @foreach (['A', 'B', 'C'] as $letra)
+                        <option value="{{ $letra }}" @selected($grupo === $letra)>Grupo {{ $letra }}</option>
+                    @endforeach
+                </select>
 
-                                <td>
-                                    <span class="matricula">
-                                        {{ $alumno->matricula }}
-                                    </span>
-                                </td>
+                <select name="por_pagina" class="filtro-estado" aria-label="Alumnos por página" onchange="this.form.submit()">
+                    @foreach ([10, 20, 50, 100] as $cantidad)
+                        <option value="{{ $cantidad }}" @selected($porPagina === $cantidad)>
+                            {{ $cantidad }} por página
+                        </option>
+                    @endforeach
+                </select>
 
-                                <td>
-                                    <div class="nombre-alumno">
-                                        {{ $alumno->nombres }} {{ $alumno->apellidos }}
-                                    </div>
-                                </td>
+                <button type="submit" class="btn-importar">Buscar</button>
+                <a href="{{ route('alumnos.index', ['ciclo_escolar_id' => $cicloSeleccionado?->id, 'seccion' => $seccionInicial]) }}" class="btn-accion btn-ver">Limpiar</a>
+            </form>
+        </div>
 
-                                <td>
-                                    <span class="correo">{{ $alumno->email }}</span>
-                                </td>
 
-                                <td>
-                                    <span class="etiqueta etiqueta-grado">
-                                        @if ($alumno->grupo)
-                                            {{ $alumno->grupo->grado }}°
-                                        @else
-                                            —
-                                        @endif
-                                    </span>
-                                </td>
 
-                                <td>
-                                    <span class="etiqueta etiqueta-grupo">
-                                        {{ $alumno->grupo->nombre ?? 'Sin grupo' }}
-                                    </span>
-                                </td>
+        @foreach ($seccionesAlumnos as $claveSeccion => $seccion)
+            @php
+                $coleccionSeccion = $seccion['coleccion'];
+                $mostrarPanel = $claveSeccion === $seccionInicial;
+            @endphp
 
-                                <td>
-                                    <div class="acciones">
-                                        <a
-                                            href="{{ route('alumnos.show', $alumno->id) }}"
-                                            class="btn-accion btn-ver"
-                                        >
-                                            Ver
-                                        </a>
+            <div class="alumnos-panel {{ $mostrarPanel ? 'activo' : '' }}"
+                 data-panel="{{ $claveSeccion }}"
+                 style="{{ $mostrarPanel ? '' : 'display:none;' }}">
 
-                                        <a
-                                            href="{{ route('alumnos.edit', $alumno->id) }}"
-                                            class="btn-accion btn-editar"
-                                        >
-                                            Editar
-                                        </a>
+                <div class="panel-heading">
+                    <div>
+                        <h3>{{ $seccion['titulo'] }}</h3>
+                        <p>{{ $seccion['descripcion'] }}</p>
+                    </div>
 
-                                        <form
-                                            action="{{ route('alumnos.destroy', $alumno->id) }}"
-                                            method="POST"
-                                            class="form-eliminar"
-                                            onsubmit="return confirm('¿Estás seguro de eliminar este alumno?');"
-                                        >
-                                            @csrf
-                                            @method('DELETE')
+                    @if ($claveSeccion === 'historial')
+                        <form method="GET"
+                              action="{{ route('alumnos.index') }}"
+                              class="form-ciclo">
+                            <input type="hidden" name="buscar" value="{{ $busqueda }}">
+                            <input type="hidden" name="grado" value="{{ $grado }}">
+                            <input type="hidden" name="grupo" value="{{ $grupo }}">
+                            <input type="hidden" name="por_pagina" value="{{ $porPagina }}">
+                            <input type="hidden" name="seccion" value="historial">
+                            <label for="ciclo_escolar_id">Consultar periodo escolar</label>
+                            <select name="ciclo_escolar_id"
+                                    id="ciclo_escolar_id"
+                                    class="filtro-ciclo"
+                                    onchange="this.form.submit()">
+                                @forelse ($ciclos as $ciclo)
+                                    <option value="{{ $ciclo->id }}"
+                                        @selected($cicloSeleccionado && (int) $cicloSeleccionado->id === (int) $ciclo->id)>
+                                        {{ $ciclo->nombre }}
+                                        ({{ $ciclo->fecha_inicio->format('d/m/Y') }} - {{ $ciclo->fecha_fin->format('d/m/Y') }})
+                                        {{ $ciclo->activo ? '· Actual' : '· Anterior' }}
+                                    </option>
+                                @empty
+                                    <option value="">No hay periodos registrados</option>
+                                @endforelse
+                            </select>
+                        </form>
+                    @endif
+                </div>
 
-                                            <button type="submit"
-                                                    class="btn-accion btn-eliminar">
-                                                Eliminar
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
+                <div class="tabla-contenedor">
+                    <table class="tabla-alumnos">
+                        <thead>
                             <tr>
-                                <td colspan="7" class="estado-vacio">
-                                    No hay alumnos registrados.
-                                </td>
+                                <th>ID</th>
+                                <th>Matrícula</th>
+                                <th>Nombre completo</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                                <th>Semestre</th>
+                                <th>Grupo</th>
+                                <th>Periodo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+                        </thead>
 
-                <div id="sinResultados" class="sin-resultados">
-                    No se encontraron alumnos con esa búsqueda.
+                        <tbody>
+                            @forelse ($coleccionSeccion as $alumno)
+                                @php
+                                    $inscripcion = $alumno->inscripciones->first() ?? null;
+                                    $inscripcionEgresado = $alumno->inscripcionActual ?? null;
+
+                                    $grupoActual = $alumno->grupo
+                                        ?? $inscripcion?->grupo
+                                        ?? $inscripcionEgresado?->grupo;
+
+                                    $periodoAlumno = $inscripcion?->cicloEscolar
+                                        ?? $inscripcionEgresado?->cicloEscolar;
+
+                                    $estadoAlumno = $alumno->estado ?: 'Activo';
+                                    $gradoAlumno = $grupoActual?->grado;
+                                    $nombreGrupo = $grupoActual?->nombre;
+                                @endphp
+
+                                <tr class="fila-alumno"
+                                    data-estado="{{ $estadoAlumno }}"
+                                    data-grado="{{ $gradoAlumno ?? '' }}"
+                                    data-grupo="{{ mb_strtolower($nombreGrupo ?? '') }}">
+                                    <td><span class="id-alumno">{{ $alumno->id }}</span></td>
+                                    <td><span class="matricula">{{ $alumno->matricula }}</span></td>
+                                    <td><div class="nombre-alumno">{{ $alumno->nombres }} {{ $alumno->apellidos }}</div></td>
+                                    <td><span class="correo">{{ $alumno->email }}</span></td>
+                                    <td><span class="correo">{{ $alumno->telefono ?: 'No registrado' }}</span></td>
+                                    <td>
+                                        <span class="etiqueta etiqueta-grado">
+                                            {{ $gradoAlumno ? $gradoAlumno . '°' : '—' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="etiqueta etiqueta-grupo">
+                                            {{ $nombreGrupo ?? 'Sin grupo' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="etiqueta etiqueta-grupo">
+                                            {{ $periodoAlumno?->nombre ?? '—' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if ($estadoAlumno === 'Egresado')
+                                            <span class="etiqueta etiqueta-egresado">Egresado</span>
+                                        @else
+                                            <span class="etiqueta etiqueta-activo">Activo</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <div class="acciones">
+                                            <a href="{{ route('alumnos.show', $alumno->id) }}"
+                                               class="btn-accion btn-ver">Ver</a>
+
+                                            <a href="{{ route('alumnos.historial-academico', $alumno->id) }}"
+   class="btn-accion btn-ver">Trayectoria</a>
+
+                                            <a href="{{ route('alumnos.edit', $alumno->id) }}"
+                                               class="btn-accion btn-editar">Editar</a>
+
+                                            <form action="{{ route('alumnos.destroy', $alumno->id) }}"
+                                                  method="POST"
+                                                  class="form-eliminar"
+                                                  onsubmit="return confirm('¿Estás seguro de eliminar este alumno?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-accion btn-eliminar">Eliminar</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="estado-vacio">
+                                        @if ($claveSeccion === 'nuevo')
+                                            No hay alumnos clasificados como nuevo ingreso en el periodo actual.
+                                        @elseif ($claveSeccion === 'activos')
+                                            No hay alumnos activos inscritos en el periodo escolar actual.
+                                        @elseif ($claveSeccion === 'egresados')
+                                            No hay alumnos registrados como egresados.
+                                        @else
+                                            @if ($cicloSeleccionado)
+                                                No hay alumnos inscritos en el periodo {{ $cicloSeleccionado->nombre }}.
+                                            @else
+                                                Selecciona un periodo escolar para consultar su historial.
+                                            @endif
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+
                 </div>
+
+                <div style="padding: 16px 24px;">
+                    {{ $coleccionSeccion->appends(['seccion' => $claveSeccion])->links() }}
+                </div>
+
+                <footer class="contador">
+                    <span>Total de alumnos: <strong>{{ $coleccionSeccion->total() }}</strong></span>
+                    <span>Mostrados en esta página: <strong>{{ $coleccionSeccion->count() }}</strong></span>
+                </footer>
             </div>
+        @endforeach
+    </section>
+</div>
 
-            <footer class="contador">
-                <span>
-                    Total de alumnos registrados:
-                    <strong>{{ $alumnos->count() }}</strong>
-                </span>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const panels = document.querySelectorAll('.alumnos-panel');
+    const cards = document.querySelectorAll('[data-ir-seccion]');
+    const seccionFiltro = document.getElementById('seccionFiltro');
 
-                <span>
-                    Coincidencias visibles:
-                    <strong id="contadorAlumnos">{{ $alumnos->count() }}</strong>
-                </span>
-            </footer>
-        </section>
-    </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const buscador = document.getElementById('buscador');
-            const filas = document.querySelectorAll('.fila-alumno');
-            const sinResultados = document.getElementById('sinResultados');
-            const contador = document.getElementById('contadorAlumnos');
-
-            if (!buscador || !contador || !sinResultados) {
-                return;
-            }
-
-            buscador.addEventListener('input', function () {
-                const texto = this.value.toLocaleLowerCase('es').trim();
-                let encontrados = 0;
-
-                filas.forEach(function (fila) {
-                    const contenido = fila.textContent.toLocaleLowerCase('es');
-                    const coincide = contenido.includes(texto);
-
-                    fila.style.display = coincide ? '' : 'none';
-
-                    if (coincide) {
-                        encontrados++;
-                    }
-                });
-
-                contador.textContent = encontrados;
-
-                sinResultados.style.display =
-                    filas.length > 0 && encontrados === 0 ? 'block' : 'none';
-            });
+    function activarSeccion(nombre) {
+        panels.forEach(panel => {
+            const activa = panel.dataset.panel === nombre;
+            panel.classList.toggle('activo', activa);
+            panel.style.display = activa ? '' : 'none';
         });
-    </script>
+
+        if (seccionFiltro) {
+            seccionFiltro.value = nombre;
+        }
+    }
+
+    cards.forEach(card => {
+        card.addEventListener('click', function () {
+            activarSeccion(this.dataset.irSeccion);
+        });
+    });
+
+    activarSeccion(@json($seccionInicial));
+});
+</script>
+
 </x-app-layout>

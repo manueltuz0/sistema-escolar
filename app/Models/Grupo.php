@@ -14,11 +14,11 @@ class Grupo extends Model
     protected $table = 'grupos';
 
     protected $fillable = [
-        'nombre',
-        'grado',
-        'especialidad',
-        'ciclo_escolar_id',
-    ];
+    'nombre',
+    'grado',
+    'especialidad',
+    'ciclo_escolar_id',
+];
 
     protected $casts = [
         'grado' => 'integer',
@@ -37,5 +37,27 @@ class Grupo extends Model
     public function asignacionesMaterias(): HasMany
     {
         return $this->hasMany(AsignacionMateria::class, 'grupo_id');
+    }
+
+public function movimientosAnteriores()
+{
+    return $this->hasMany(HistorialGrupo::class, 'grupo_anterior_id');
+}
+
+public function movimientosNuevos()
+{
+    return $this->hasMany(HistorialGrupo::class, 'grupo_nuevo_id');
+}
+     /*DISTRIBUCIONES DE CARGA ACADÉMICA*/
+  public function distribucionesCarga()
+    {
+        return $this->hasManyThrough(
+            DistribucionCarga::class,
+            AsignacionMateria::class,
+            'grupo_id',
+            'asignacion_materia_id',
+            'id',
+            'id'
+        );
     }
 }

@@ -12,10 +12,19 @@ class CicloEscolar extends Model
     protected $table = 'ciclos_escolares';
 
     protected $fillable = [
-        'nombre',
-        'fecha_inicio',
-        'fecha_fin',
-        'activo',
+    'ciclo_anual_id',
+    'nombre',
+    'fecha_inicio',
+    'fecha_fin',
+    'activo',
+    'semestres',
+];
+
+    protected $casts = [
+        'fecha_inicio' => 'date',
+        'fecha_fin' => 'date',
+        'activo' => 'boolean',
+        'semestres' => 'array',
     ];
 
     /*
@@ -42,6 +51,51 @@ class CicloEscolar extends Model
     {
         return $this->hasMany(
             ActividadTutoria::class,
+            'ciclo_escolar_id'
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | GRUPOS
+    |--------------------------------------------------------------------------
+    */
+
+    public function grupos()
+    {
+        return $this->hasMany(
+            Grupo::class,
+            'ciclo_escolar_id'
+        );
+    }
+
+
+public function movimientosAnteriores()
+{
+    return $this->hasMany(HistorialGrupo::class, 'periodo_anterior_id');
+}
+
+public function movimientosNuevos()
+{
+    return $this->hasMany(HistorialGrupo::class, 'periodo_nuevo_id');
+}
+public function cicloAnual()
+{
+    return $this->belongsTo(CicloAnual::class, 'ciclo_anual_id');
+}
+    /*CARGAS ACADÉMICAS*/
+    public function cargasAcademicas()
+    {
+        return $this->hasMany(
+            CargaAcademica::class,
+            'ciclo_escolar_id'
+        );
+    }
+    /*DISPONIBILIDADES DOCENTES*/
+    public function disponibilidadesDocentes()
+    {
+        return $this->hasMany(
+            DisponibilidadDocente::class,
             'ciclo_escolar_id'
         );
     }

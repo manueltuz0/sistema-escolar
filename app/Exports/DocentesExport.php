@@ -32,7 +32,7 @@ class DocentesExport implements FromCollection, WithHeadings, WithMapping
             'Apellidos',
             'Email',
             'Telefono',
-            'Especialidad',
+            'Grado_Academico',
         ];
     }
 
@@ -47,7 +47,7 @@ class DocentesExport implements FromCollection, WithHeadings, WithMapping
             $docente->apellidos,
             $docente->email,
             $docente->telefono,
-            $docente->especialidad,
+            $docente->grado_academico ?: 'Por confirmar',
         ];
     }
 }

@@ -12,26 +12,40 @@ class Materia extends Model
 
     protected $table = 'materias';
 
-    protected $fillable = [
-        'clave',
-        'nombre',
-        'horas_semana',
-        'descripcion',
-        'semestre',
-        'activa',
-    ];
+   protected $fillable = [
+    'clave',
+    'nombre',
+    'descripcion',
+    'semestre',
+    'horas_semana',
+    'activa',
+];
 
-    protected $casts = [
-        'horas_semana' => 'integer',
-        'semestre' => 'integer',
-        'activa' => 'boolean',
-    ];
+   protected $casts = [
+    'semestre' => 'integer',
+    'horas_semana' => 'integer',
+    'activa' => 'boolean',
+];
 
     /**
      * Asignaciones de esta materia a docentes y grupos.
      */
     public function asignaciones(): HasMany
     {
-        return $this->hasMany(AsignacionMateria::class, 'materia_id');
+        return $this->hasMany(
+            AsignacionMateria::class,
+            'materia_id'
+        );
+    }
+
+    /**
+     * Cargas académicas oficiales de esta materia.
+     */
+    public function cargasAcademicas(): HasMany
+    {
+        return $this->hasMany(
+            CargaAcademicaMateria::class,
+            'materia_id'
+        );
     }
 }

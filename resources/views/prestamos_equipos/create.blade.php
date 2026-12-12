@@ -489,7 +489,7 @@
                                     Seleccionar
                                 </option>
 
-                                @for($i = 1; $i <= 12; $i++)
+                                @for($i = 1; $i <= 6; $i++)
 
                                     <option
                                         value="{{ $i }}"
@@ -853,7 +853,7 @@
         function restaurarCatalogoGeneral() {
             materiasDocente = [];
             llenarSemestres(
-                Array.from({ length: 12 }, (_, indice) => indice + 1),
+                Array.from({ length: 6 }, (_, indice) => indice + 1),
                 semestreOriginal
             );
             llenarMaterias(materiasOriginales, semestreOriginal, materiaOriginal);
@@ -899,7 +899,7 @@
                 const semestres = [...new Set(
                     materiasDocente
                         .map(materia => Number(materia.semestre))
-                        .filter(semestre => Number.isFinite(semestre) && semestre > 0)
+                        .filter(semestre => Number.isInteger(semestre) && semestre >= 1 && semestre <= 6)
                 )].sort((a, b) => a - b);
 
                 llenarSemestres(semestres, conservarSeleccion ? semestreOriginal : '');

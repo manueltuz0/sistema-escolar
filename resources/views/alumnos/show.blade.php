@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -194,6 +195,11 @@
             </div>
 
             <div class="dato">
+                <strong>Teléfono del alumno</strong>
+                <span>{{ $alumno->telefono ?: 'No registrado' }}</span>
+            </div>
+
+            <div class="dato">
                 <strong>Grado</strong>
                 <span>{{ $alumno->grupo->grado ?? 'Sin asignar' }}</span>
             </div>
@@ -227,11 +233,6 @@
                     <div class="dato">
                         <strong>Parentesco</strong>
                         <span>{{ $responsable->parentesco }}</span>
-                    </div>
-
-                    <div class="dato">
-                        <strong>Correo electrónico</strong>
-                        <span>{{ $responsable->email ?: 'No registrado' }}</span>
                     </div>
 
                     <div class="dato">

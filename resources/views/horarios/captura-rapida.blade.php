@@ -574,12 +574,20 @@
                 $totalBloques = count($diasVista) * count($bloquesVista);
                 $bloquesOcupados = 0;
 
+                // Contar como ocupado cualquier bloque que se cruce con un horario,
+                // aunque el horario dure 100 minutos y no coincida con una sola casilla.
                 foreach ($diasVista as $diaContar) {
                     foreach ($bloquesVista as $bloqueContar) {
-                        $existeBloque = $horarios->first(function ($horario) use ($diaContar, $bloqueContar) {
+                        $inicioBloque = strtotime($bloqueContar['inicio']);
+                        $finBloque = strtotime($bloqueContar['fin']);
+
+                        $existeBloque = $horarios->first(function ($horario) use ($diaContar, $inicioBloque, $finBloque) {
+                            $inicioHorario = strtotime(substr((string) $horario->hora_inicio, 0, 5));
+                            $finHorario = strtotime(substr((string) $horario->hora_fin, 0, 5));
+
                             return $horario->dia === $diaContar
-                                && substr((string) $horario->hora_inicio, 0, 5) === $bloqueContar['inicio']
-                                && substr((string) $horario->hora_fin, 0, 5) === $bloqueContar['fin'];
+                                && $inicioHorario < $finBloque
+                                && $finHorario > $inicioBloque;
                         });
 
                         if ($existeBloque) {
@@ -728,11 +736,23 @@
                                         @foreach($diasVista as $dia)
 
                                             @php
-                                                $horarioExistente = $horarios->first(function ($horario) use ($dia, $bloque) {
+                                                $inicioBloque = strtotime($bloque['inicio']);
+                                                $finBloque = strtotime($bloque['fin']);
+
+                                                // Detecta horarios de cualquier duración que ocupen esta casilla.
+                                                $horarioExistente = $horarios->first(function ($horario) use ($dia, $inicioBloque, $finBloque) {
+                                                    $inicioHorario = strtotime(substr((string) $horario->hora_inicio, 0, 5));
+                                                    $finHorario = strtotime(substr((string) $horario->hora_fin, 0, 5));
+
                                                     return $horario->dia === $dia
-                                                        && substr((string) $horario->hora_inicio, 0, 5) === $bloque['inicio']
-                                                        && substr((string) $horario->hora_fin, 0, 5) === $bloque['fin'];
+                                                        && $inicioHorario < $finBloque
+                                                        && $finHorario > $inicioBloque;
                                                 });
+
+                                                // Si el horario comenzó en una casilla anterior, esta casilla
+                                                // se marca como continuación y no ofrece una segunda edición.
+                                                $esContinuacion = $horarioExistente
+                                                    && strtotime(substr((string) $horarioExistente->hora_inicio, 0, 5)) < $inicioBloque;
 
                                                 $seleccionAnterior = old("clases.$dia.$indice", '');
 
@@ -770,7 +790,13 @@
                                             @endphp
 
                                             <td>
-                                                @if($horarioExistente)
+                                                @if($esContinuacion)
+                                                    <div class="captura-class-card" style="--materia-color:#7B1E3A;--materia-fondo:#F8F4F5;--materia-borde:#E7D9DE;">
+                                                        <div class="status">Continúa</div>
+                                                        <strong>{{ $horarioExistente->asignacionMateria->materia->nombre ?? 'Materia' }}</strong>
+                                                        <span>Horario iniciado a las {{ substr((string) $horarioExistente->hora_inicio, 0, 5) }}</span>
+                                                    </div>
+                                                @elseif($horarioExistente)
 
                                                     <div class="captura-class-card"
                                                          style="--materia-color:{{ $colorMateria[0] }};--materia-fondo:{{ $colorMateria[1] }};--materia-borde:{{ $colorMateria[2] }};">
@@ -786,9 +812,6 @@
                                                             {{ $horarioExistente->asignacionMateria->docente->apellidos ?? '' }}
                                                         </span>
 
-                                                        <span>
-                                                            Aula: {{ $horarioExistente->aula->nombre ?? 'Asignada' }}
-                                                        </span>
                                                     </div>
                                                      
 <div class="captura-card-actions no-print">
@@ -871,9 +894,9 @@
 
                 <div class="captura-notice">
                     <strong>Importante:</strong>
-                    cada casilla guardada representa una clase de 50 minutos.
-                    Los horarios registrados se muestran sin volver a enviarse.
-                    El sistema asigna el aula automáticamente y valida los empalmes.
+                    Los horarios registrados desde el formulario de creación también se reflejan aquí,
+                    ocupando todos los bloques que abarquen. La captura rápida conserva bloques de 50 minutos
+                    y valida los empalmes al guardar.
                 </div>
 
             @endif

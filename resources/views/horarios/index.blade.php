@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <style>
         :root {
@@ -64,7 +65,7 @@
 
         .flow {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 12px;
         }
 
@@ -503,17 +504,16 @@
             </div>
         @endif
 
-        {{-- ENCABEZADO SIN BOTONES DUPLICADOS --}}
+        {{-- ENCABEZADO --}}
         <header class="page-header">
             <h1>Horarios escolares</h1>
             <p>
                 Consulta y organiza los horarios por semestre, docente o grupo.
-                Las aulas se asignan automáticamente.
+                Administra los días y las horas de cada clase.
             </p>
         </header>
-        </section>
 
-        {{-- ACCIONES PRINCIPALES: SOLO APARECEN AQUÍ --}}
+        {{-- ACCIONES PRINCIPALES --}}
         <section class="panel">
             <h2 class="section-title">Cómo organizar los horarios</h2>
 
@@ -522,29 +522,68 @@
                 y programar sus horarios.
             </p>
 
-            <div class="flow">
-                <a href="{{ route('materias.create') }}" class="flow-item">
-                    1. Registrar materias
-                    <small>
-                        Define el nombre, las horas y el semestre de cada materia.
-                    </small>
-                </a>
+          
+<div class="flow">
 
-                <a href="{{ route('asignaciones_materias.create') }}"
-                   class="flow-item">
-                    2. Asignar materias
-                    <small>
-                        Relaciona al docente con una materia, un grupo y un ciclo escolar.
-                    </small>
-                </a>
+    {{-- 1. MATERIAS --}}
+    <a href="{{ route('materias.index') }}" class="flow-item">
+        1. Materias
+        <small>
+            Consulta y administra el catálogo de materias y sus semestres.
+        </small>
+    </a>
 
-                <a href="{{ route('horarios.create') }}" class="flow-item">
-                    3. Crear horario
-                    <small>
-                        Selecciona el día y las horas; el sistema busca un aula disponible.
-                    </small>
-                </a>
-            </div>
+    {{-- 2. ASIGNACIÓN DE MATERIAS --}}
+    <a href="{{ route('asignaciones_materias.index') }}" class="flow-item">
+        2. Asignación de materias
+        <small>
+            Asigna docentes, materias y grupos para el periodo escolar.
+        </small>
+    </a>
+
+    {{-- 3. DISPONIBILIDAD DOCENTE --}}
+    <a href="{{ route('disponibilidades-docentes.index') }}" class="flow-item">
+        3. Disponibilidad docente
+        <small>
+            Registra y consulta los días y horarios disponibles de cada docente.
+        </small>
+    </a>
+
+    {{-- 4. CARGA ACADÉMICA --}}
+    <a href="{{ route('cargas-academicas.index') }}" class="flow-item">
+        4. Carga académica
+        <small>
+            Consulta las horas oficiales asignadas a cada docente por periodo.
+        </small>
+    </a>
+
+    {{-- 5. DISTRIBUCIÓN DE CARGA --}}
+    <a href="{{ route('cargas-academicas.index') }}" class="flow-item">
+        5. Distribución de carga
+        <small>
+            Distribuye las horas oficiales entre las materias y los grupos asignados.
+        </small>
+    </a>
+{{-- 6. GENERACIÓN AUTOMÁTICA --}}
+<a href="{{ route('horarios.generador') }}" class="flow-item">
+
+    6. Generación automática
+    <small>
+        Genera propuestas de horarios grupales e individuales,
+        detecta conflictos y permite comparar horarios.
+    </small>
+
+</a>
+    {{-- 7. CONSULTA E IMPRESIÓN --}}
+    <a href="{{ route('horarios.index') }}" class="flow-item">
+        7. Consulta e impresión
+        <small>
+            Consulta, administra e imprime los horarios de grupos y docentes.
+        </small>
+    </a>
+
+</div>
+
         </section>
 
         {{-- FILTROS --}}
@@ -552,8 +591,8 @@
             <h2 class="section-title">Consultar horarios</h2>
 
             <p class="section-description">
-                Selecciona un semestre, docente, grado o grupo.
-                Puedes combinar varios filtros.
+                Selecciona un periodo escolar y, si lo necesitas,
+                combina los filtros de semestre, docente y grupo.
             </p>
 
             <form action="{{ route('horarios.index') }}"
@@ -561,12 +600,29 @@
                   class="filter-form">
 
                 <div class="filter-group">
+                    <label for="ciclo_escolar_id">Periodo escolar</label>
+
+                    <select name="ciclo_escolar_id" id="ciclo_escolar_id" required>
+                        @forelse($ciclosEscolares as $ciclo)
+                            <option value="{{ $ciclo->id }}"
+                                {{ (string) ($cicloSeleccionadoId ?? '') === (string) $ciclo->id ? 'selected' : '' }}>
+                                {{ $ciclo->nombre }}
+                                ({{ optional($ciclo->fecha_inicio)->format('d/m/Y') }} - {{ optional($ciclo->fecha_fin)->format('d/m/Y') }})
+                                @if($ciclo->activo) · Activo @endif
+                            </option>
+                        @empty
+                            <option value="">No hay periodos escolares registrados</option>
+                        @endforelse
+                    </select>
+                </div>
+
+                <div class="filter-group">
                     <label for="semestre">Semestre</label>
 
                     <select name="semestre" id="semestre">
                         <option value="">Todos los semestres</option>
 
-                        @foreach(range(1, 6) as $semestreItem)
+                        @foreach($semestres as $semestreItem)
                             <option value="{{ $semestreItem }}"
                                 {{ (string) ($semestre ?? '') === (string) $semestreItem ? 'selected' : '' }}>
                                 {{ $semestreItem }}° semestre
@@ -591,21 +647,6 @@
                 </div>
 
                 <div class="filter-group">
-                    <label for="grado">Grado</label>
-
-                    <select name="grado" id="grado">
-                        <option value="">Todos los grados</option>
-
-                        @foreach($grados as $gradoItem)
-                            <option value="{{ $gradoItem }}"
-                                {{ (string) ($grado ?? '') === (string) $gradoItem ? 'selected' : '' }}>
-                                {{ $gradoItem }}°
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div class="filter-group">
                     <label for="grupo_id">Grupo</label>
 
                     <select name="grupo_id" id="grupo_id">
@@ -613,7 +654,6 @@
 
                         @foreach($grupos as $grupoItem)
                             <option value="{{ $grupoItem->id }}"
-                                data-grado="{{ $grupoItem->grado }}"
                                 {{ (string) ($grupoId ?? '') === (string) $grupoItem->id ? 'selected' : '' }}>
                                 {{ $grupoItem->grado }}° {{ $grupoItem->nombre }}
                             </option>
@@ -622,208 +662,254 @@
                 </div>
 
                 <div class="filter-buttons">
+
                     <button type="submit" class="btn btn-primary">
                         Consultar horarios
                     </button>
 
-                    <a href="{{ route('horarios.index') }}"
+                    <a href="{{ route('horarios.index', ['ciclo_escolar_id' => $cicloActivoId]) }}"
                        class="btn btn-outline">
                         Limpiar filtros
                     </a>
+
+                    @if(!empty($docenteId) && (string) $cicloSeleccionadoId === (string) $cicloActivoId)
+                        <a href="{{ route('horarios.imprimir-docente', $docenteId) }}"
+                           target="_blank"
+                           rel="noopener"
+                           class="btn btn-primary">
+                            Imprimir horario del docente
+                        </a>
+                    @endif
+
                 </div>
             </form>
         </section>
 
-        {{-- LISTADO DE HORARIOS PLEGABLE --}}
+        {{-- LISTADO DE HORARIOS --}}
         <details class="panel collapsible-panel">
+
             <summary class="collapsible-summary">
                 <span>Listado de horarios</span>
                 <span class="toggle-label">Desplegar listado</span>
             </summary>
+
             <div class="collapsible-content">
+
                 <p class="section-description">
-                    {{ $horarios->count() }} horario(s) encontrados. Abre esta sección cuando necesites consultar, editar o eliminar un registro.
+                    {{ $horarios->count() }} horario(s) encontrados.
+                    Abre esta sección cuando necesites consultar, editar o eliminar un registro.
                 </p>
 
-            <p class="section-description">
-                {{ $horarios->count() }} horario(s) encontrados.
-            </p>
+                @if($horarios->isEmpty())
 
-            @if($horarios->isEmpty())
-                <div class="empty-message">
-                    No se encontraron horarios con los filtros seleccionados.
-                    Puedes cambiar los filtros o registrar un horario nuevo.
-                </div>
-            @else
-                <div class="table-wrap">
-                    <table class="horarios-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Docente</th>
-                                <th>Materia</th>
-                                <th>Semestre</th>
-                                <th>Grupo</th>
-                                <th>Día</th>
-                                <th>Inicio</th>
-                                <th>Fin</th>
-                                <th>Aula asignada</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
+                    <div class="empty-message">
+                        No se encontraron horarios con los filtros seleccionados.
+                        Puedes cambiar los filtros o registrar un horario nuevo.
+                    </div>
 
-                        <tbody>
-                            @foreach($horarios as $horario)
+                @else
+
+                    <div class="table-wrap">
+
+                        <table class="horarios-table">
+
+                            <thead>
                                 <tr>
-                                    <td>{{ $horario->id }}</td>
-
-                                    <td>
-                                        {{ $horario->asignacionMateria->docente->apellidos ?? '' }},
-                                        {{ $horario->asignacionMateria->docente->nombres ?? 'Sin docente' }}
-                                    </td>
-
-                                    <td>
-                                        {{ $horario->asignacionMateria->materia->nombre ?? 'Sin materia' }}
-                                    </td>
-
-                                    <td>
-                                        @if($horario->asignacionMateria->materia->semestre ?? false)
-                                            <span class="semester-badge">
-                                                {{ $horario->asignacionMateria->materia->semestre }}°
-                                            </span>
-                                        @else
-                                            —
-                                        @endif
-                                    </td>
-
-                                    <td>
-                                        {{ $horario->asignacionMateria->grupo->grado ?? '' }}°
-                                        {{ $horario->asignacionMateria->grupo->nombre ?? 'Sin grupo' }}
-                                    </td>
-
-                                    <td>
-                                        <span class="day-badge">
-                                            {{ $horario->dia }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {{ \Carbon\Carbon::parse($horario->hora_inicio)->format('H:i') }}
-                                    </td>
-
-                                    <td>
-                                        {{ \Carbon\Carbon::parse($horario->hora_fin)->format('H:i') }}
-                                    </td>
-
-                                    <td>
-                                        {{ $horario->aula->nombre ?? 'Sin aula' }}
-                                    </td>
-
-                                    <td>
-                                        <div class="action-buttons">
-                                            <a href="{{ route('horarios.show', $horario->id) }}"
-                                               class="action-button view-button">
-                                                Ver
-                                            </a>
-
-                                            <a href="{{ route('horarios.edit', $horario->id) }}"
-                                               class="action-button edit-button">
-                                                Editar
-                                            </a>
-
-                                            <form action="{{ route('horarios.destroy', $horario->id) }}"
-                                                  method="POST"
-                                                  onsubmit="return confirm('¿Seguro que deseas eliminar este horario?');">
-                                                @csrf
-                                                @method('DELETE')
-
-                                                <button type="submit"
-                                                        class="action-button delete-button">
-                                                    Eliminar
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </td>
+                                    <th>ID</th>
+                                    <th>Docente</th>
+                                    <th>Materia</th>
+                                    <th>Semestre</th>
+                                    <th>Grupo</th>
+                                    <th>Periodo</th>
+                                    <th>Día</th>
+                                    <th>Inicio</th>
+                                    <th>Fin</th>
+                                    <th>Acciones</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
+                            </thead>
+
+                            <tbody>
+
+                                @foreach($horarios as $horario)
+
+                                    <tr>
+
+                                        <td>
+                                            {{ $horario->id }}
+                                        </td>
+
+                                        <td>
+                                            {{ $horario->asignacionMateria->docente->apellidos ?? '' }},
+                                            {{ $horario->asignacionMateria->docente->nombres ?? 'Sin docente' }}
+                                        </td>
+
+                                        <td>
+                                            {{ $horario->asignacionMateria->materia->nombre ?? 'Sin materia' }}
+                                        </td>
+
+                                        <td>
+                                            @if($horario->asignacionMateria->materia->semestre ?? false)
+
+                                                <span class="semester-badge">
+                                                    {{ $horario->asignacionMateria->materia->semestre }}°
+                                                </span>
+
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            {{ $horario->asignacionMateria->grupo->grado ?? '' }}°
+                                            {{ $horario->asignacionMateria->grupo->nombre ?? 'Sin grupo' }}
+                                        </td>
+
+                                        <td>
+                                            {{ $horario->asignacionMateria->cicloEscolar->nombre ?? 'Sin periodo' }}
+
+                                            @if($horario->asignacionMateria->cicloEscolar && $horario->asignacionMateria->cicloEscolar->activo)
+
+                                                <span class="semester-badge">
+                                                    Activo
+                                                </span>
+
+                                            @else
+
+                                                <span class="semester-badge">
+                                                    Histórico
+                                                </span>
+
+                                            @endif
+                                        </td>
+
+                                        <td>
+                                            <span class="day-badge">
+                                                {{ $horario->dia }}
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            {{ \Carbon\Carbon::parse($horario->hora_inicio)->format('H:i') }}
+                                        </td>
+
+                                        <td>
+                                            {{ \Carbon\Carbon::parse($horario->hora_fin)->format('H:i') }}
+                                        </td>
+
+                                        <td>
+
+                                            <div class="action-buttons">
+
+                                                <a href="{{ route('horarios.show', $horario->id) }}"
+                                                   class="action-button view-button">
+                                                    Ver
+                                                </a>
+
+                                                @if((string) ($horario->asignacionMateria->ciclo_escolar_id ?? '') === (string) $cicloActivoId)
+
+                                                    <a href="{{ route('horarios.edit', $horario->id) }}"
+                                                       class="action-button edit-button">
+                                                        Editar
+                                                    </a>
+
+                                                    <form action="{{ route('horarios.destroy', $horario->id) }}"
+                                                          method="POST"
+                                                          onsubmit="return confirm('¿Seguro que deseas eliminar este horario?');">
+
+                                                        @csrf
+                                                        @method('DELETE')
+
+                                                        <button type="submit"
+                                                                class="action-button delete-button">
+                                                            Eliminar
+                                                        </button>
+
+                                                    </form>
+
+                                                @else
+
+                                                    <span class="semester-badge">
+                                                        Solo consulta
+                                                    </span>
+
+                                                @endif
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                @endforeach
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                @endif
+
             </div>
         </details>
 
+        {{-- CAPTURA RÁPIDA --}}
         <section class="panel">
-            <h2 class="section-title">Captura rápida semanal</h2>
+
+            <h2 class="section-title">
+                Captura rápida semanal
+            </h2>
+
             <p class="section-description">
-                Llena el horario de un grupo de lunes a viernes en una sola pantalla. Las materias y docentes se cargan según las asignaciones del grupo y las aulas se asignan automáticamente.
+                La captura rápida trabaja exclusivamente con las asignaciones del periodo escolar activo.
             </p>
 
             <div class="capture-panel">
+
                 <div>
                     <h3>Organiza el horario de cada grupo</h3>
+
                     <p>
-                        Selecciona un grupo, elige las materias en los bloques de 50 minutos y guarda la semana. Los horarios registrados también aparecerán en el listado de arriba.
+                        Selecciona un grupo, elige las materias en los bloques de 50 minutos
+                        y guarda la semana. Los horarios registrados también aparecerán
+                        en el listado de arriba.
                     </p>
                 </div>
 
-                <a href="{{ route('horarios.captura-rapida') }}" class="btn btn-primary">
+                <a href="{{ route('horarios.captura-rapida') }}"
+                   class="btn btn-primary">
                     Abrir captura rápida
                 </a>
+
             </div>
+
         </section>
+
     </div>
 
-    {{-- FILTRAR GRUPOS SEGÚN EL GRADO --}}
+    {{-- CONTROL DEL LISTADO PLEGABLE --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             const listado = document.querySelector('.collapsible-panel');
             const textoDesplegar = document.querySelector('.toggle-label');
 
             if (listado && textoDesplegar) {
+
                 const actualizarTextoListado = function () {
+
                     textoDesplegar.textContent = listado.open
                         ? 'Ocultar listado'
                         : 'Desplegar listado';
+
                 };
 
                 listado.addEventListener('toggle', actualizarTextoListado);
+
                 actualizarTextoListado();
             }
 
-            const gradoSelect = document.getElementById('grado');
-            const grupoSelect = document.getElementById('grupo_id');
-
-            if (!gradoSelect || !grupoSelect) {
-                return;
-            }
-
-            function actualizarGrupos() {
-                const gradoSeleccionado = gradoSelect.value;
-                const opciones = grupoSelect.querySelectorAll('option[data-grado]');
-
-                opciones.forEach(function (opcion) {
-                    const coincide =
-                        gradoSeleccionado === '' ||
-                        opcion.dataset.grado === gradoSeleccionado;
-
-                    opcion.hidden = !coincide;
-                });
-
-                const seleccionada = grupoSelect.options[grupoSelect.selectedIndex];
-
-                if (
-                    seleccionada &&
-                    seleccionada.dataset.grado &&
-                    gradoSeleccionado !== '' &&
-                    seleccionada.dataset.grado !== gradoSeleccionado
-                ) {
-                    grupoSelect.value = '';
-                }
-            }
-
-            gradoSelect.addEventListener('change', actualizarGrupos);
-            actualizarGrupos();
         });
     </script>
+
 </x-app-layout>

@@ -1,12 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\AlumnoController;
 use App\Http\Controllers\MateriaController;
 use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\AsignacionMateriaController;
+use App\Http\Controllers\CargaAcademicaController;
 use App\Http\Controllers\HorarioController;
-use App\Http\Controllers\AulaController;
 use App\Http\Controllers\CalificacionController;
 use App\Http\Controllers\IncidenciaController;
 use App\Http\Controllers\TutoriaController;
@@ -16,21 +18,36 @@ use App\Http\Controllers\EquipoTecnologicoController;
 use App\Http\Controllers\ReservacionEquipoController;
 use App\Http\Controllers\CitatorioController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\CicloEscolarController;
+use App\Http\Controllers\CicloAnualController;
+use App\Http\Controllers\PromocionController;
+use App\Http\Controllers\EventoController;
+use App\Http\Controllers\PruebaCorreoController;
+use App\Http\Controllers\NotificacionDocenteController;
+use App\Http\Controllers\DisponibilidadDocenteController;
+use App\Http\Controllers\DistribucionCargaController;
+use App\Http\Controllers\GeneradorHorarioController;
 
-// CONTROLADORES DE TUTORÍAS
+// Controladores de tutorías
 use App\Http\Controllers\ActividadTutoriaController;
 use App\Http\Controllers\SeguimientoTutoriaController;
 use App\Http\Controllers\ExpedienteTutoriaController;
 
+// Modelos utilizados en el dashboard
 use App\Models\Horario;
 use App\Models\AsignacionMateria;
-use App\Models\Aula;
 
-use Illuminate\Support\Facades\Route;
+/*
+|--------------------------------------------------------------------------
+| CERRAR SESIÓN
+|--------------------------------------------------------------------------
+*/
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+
 /*
 |--------------------------------------------------------------------------
 | PÁGINA PRINCIPAL
@@ -41,19 +58,18 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
 /*
 |--------------------------------------------------------------------------
 | DASHBOARD PRINCIPAL
 |--------------------------------------------------------------------------
 */
-
 Route::get('/dashboard', function () {
 
     $horarios = Horario::with([
         'asignacionMateria.docente',
         'asignacionMateria.materia',
         'asignacionMateria.grupo',
-        'aula',
     ])
         ->orderBy('hora_inicio')
         ->get();
@@ -65,17 +81,12 @@ Route::get('/dashboard', function () {
         'cicloEscolar',
     ])->get();
 
-    $aulas = Aula::where('disponible', true)
-        ->orderBy('nombre')
-        ->get();
-
     return view('dashboard', compact(
         'horarios',
-        'asignaciones',
-        'aulas'
+        'asignaciones'
     ));
 
-})->middleware('auth')->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
@@ -84,17 +95,12 @@ Route::get('/dashboard', function () {
 */
 
 Route::middleware('auth')->group(function () {
-     
-Route::get(
-    'prestamos_equipos/materias-por-docente/{id}',
-    [PrestamoEquipoController::class, 'materiasPorDocente']
-)->name('prestamos_equipos.materias_por_docente');
+   
     /*
     |--------------------------------------------------------------------------
     | PERFIL
     |--------------------------------------------------------------------------
     */
-
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
 
@@ -103,7 +109,6 @@ Route::get(
 
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
-
     /*
     |--------------------------------------------------------------------------
     | GESTIÓN DE ALUMNOS
@@ -121,15 +126,34 @@ Route::get(
     )->name('alumnos.importar');
 
     Route::resource('alumnos', AlumnoController::class);
+   
+Route::get(
+    '/alumnos/{id}/historial-academico',
+    [AlumnoController::class, 'historialAcademico']
+)->name('alumnos.historial-academico');
+
 
     /*
     |--------------------------------------------------------------------------
     | GESTIÓN DE GRUPOS
     |--------------------------------------------------------------------------
     */
-
     Route::resource('grupos', GrupoController::class);
 
+    /*
+    |--------------------------------------------------------------------------
+    | MÓDULO DE PROMOCIÓN
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/promocion', [PromocionController::class, 'index'])
+        ->name('promocion.index');
+
+    Route::post('/promocion/previsualizar', [PromocionController::class, 'previsualizar'])
+        ->name('promocion.previsualizar');
+
+    Route::post('/promocion/guardar', [PromocionController::class, 'guardar'])
+        ->name('promocion.guardar');
     /*
     |--------------------------------------------------------------------------
     | GESTIÓN DE MATERIAS
@@ -161,95 +185,139 @@ Route::get(
 
     Route::resource('docentes', DocenteController::class);
 
-    /*
-    |--------------------------------------------------------------------------
-    | ASIGNACIÓN DE MATERIAS
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| ASIGNACIÓN DE MATERIAS
+|--------------------------------------------------------------------------
+*/
 
-    Route::resource(
-        'asignaciones_materias',
-        AsignacionMateriaController::class
-    );
+Route::resource(
+    'asignaciones_materias',
+    AsignacionMateriaController::class
+);
 
-    /*
-    |--------------------------------------------------------------------------
-    | HORARIOS
-    |--------------------------------------------------------------------------
-    */
 
-    Route::get(
-        '/horarios/captura-rapida',
-        [HorarioController::class, 'capturaRapida']
-    )->name('horarios.captura-rapida');
+/*
+|--------------------------------------------------------------------------
+| CARGA ACADÉMICA
+|--------------------------------------------------------------------------
+*/
 
-    Route::post(
-        '/horarios/captura-rapida',
-        [HorarioController::class, 'guardarCapturaRapida']
-    )->name('horarios.guardar-captura-rapida');
+Route::resource(
+    'cargas-academicas',
+    CargaAcademicaController::class
+)->only([
+    'index',
+    'create',
+    'store',
+    'show',
+])->parameters([
+    'cargas-academicas' => 'carga_academica',
+]);
 
-    Route::get(
-        '/horarios/grupo/{grupo}/imprimir',
-        [HorarioController::class, 'imprimirGrupo']
-    )->name('horarios.imprimir-grupo');
+/*
+|--------------------------------------------------------------------------
+| DISTRIBUCIÓN DE CARGA ACADÉMICA
+|--------------------------------------------------------------------------
+*/
 
-    Route::put(
-        '/horarios/captura-rapida/{horario}',
-        [HorarioController::class, 'actualizarCapturaRapida']
-    )->name('horarios.captura-rapida.actualizar');
+Route::get(
+    'cargas-academicas/{carga_academica}/materias/{carga_academica_materia}/distribucion',
+    [DistribucionCargaController::class, 'show']
+)->name('distribucion-carga.show');
 
-    Route::delete(
-        '/horarios/captura-rapida/{horario}',
-        [HorarioController::class, 'eliminarCapturaRapida']
-    )->name('horarios.captura-rapida.eliminar');
+Route::post(
+    'cargas-academicas/{carga_academica}/materias/{carga_academica_materia}/distribucion',
+    [DistribucionCargaController::class, 'store']
+)->name('distribucion-carga.store');
 
-    Route::resource('horarios', HorarioController::class);
+Route::put(
+    'distribuciones-carga/{distribucion}',
+    [DistribucionCargaController::class, 'update']
+)->name('distribucion-carga.update');
 
-    /*
-    |--------------------------------------------------------------------------
-    | AULAS
-    |--------------------------------------------------------------------------
-    */
+Route::delete(
+    'distribuciones-carga/{distribucion}',
+    [DistribucionCargaController::class, 'destroy']
+)->name('distribucion-carga.destroy');
 
-    Route::resource('aulas', AulaController::class);
 
-    /*
-    |--------------------------------------------------------------------------
-    | CALIFICACIONES
-    |--------------------------------------------------------------------------
-    */
+/*
+|--------------------------------------------------------------------------
+| DISPONIBILIDAD DE HORARIO DE DOCENTES
+|--------------------------------------------------------------------------
+*/
 
-    Route::get(
-        '/calificaciones',
-        [CalificacionController::class, 'index']
-    )->name('calificaciones.index');
+Route::resource(
+    'disponibilidades-docentes',
+    DisponibilidadDocenteController::class
+)->except(['show']);
 
-    Route::post(
-        '/calificaciones',
-        [CalificacionController::class, 'store']
-    )->name('calificaciones.store');
+/*
+|--------------------------------------------------------------------------
+| HORARIOS
+|--------------------------------------------------------------------------
+*/
 
-    Route::get(
-        '/calificaciones/boleta/{alumno}',
-        [CalificacionController::class, 'boleta']
-    )->name('calificaciones.boleta');
+Route::get(
+    '/horarios/captura-rapida',
+    [HorarioController::class, 'capturaRapida']
+)->name('horarios.captura-rapida');
 
-    /*
-    |--------------------------------------------------------------------------
-    | HISTORIAL DEL ALUMNO
-    |--------------------------------------------------------------------------
-    */
+Route::post(
+    '/horarios/captura-rapida',
+    [HorarioController::class, 'guardarCapturaRapida']
+)->name('horarios.guardar-captura-rapida');
 
-    Route::get(
-        '/incidencias/alumno/{alumno}/historial',
-        [IncidenciaController::class, 'historial']
-    )->name('incidencias.historial');
+Route::put(
+    '/horarios/captura-rapida/{horario}',
+    [HorarioController::class, 'actualizarCapturaRapida']
+)->name('horarios.captura-rapida.actualizar');
 
-    /*
-    |--------------------------------------------------------------------------
-    | CITATORIOS
-    |--------------------------------------------------------------------------
-    */
+Route::delete(
+    '/horarios/captura-rapida/{horario}',
+    [HorarioController::class, 'eliminarCapturaRapida']
+)->name('horarios.captura-rapida.eliminar');
+
+Route::get(
+    '/horarios/grupo/{grupo}/imprimir',
+    [HorarioController::class, 'imprimirGrupo']
+)->name('horarios.imprimir-grupo');
+
+Route::get(
+    '/horarios/docente/{docente}/imprimir',
+    [HorarioController::class, 'imprimirDocente']
+)->name('horarios.imprimir-docente');
+
+
+/*
+|--------------------------------------------------------------------------
+| GENERADOR AUTOMÁTICO DE HORARIOS
+|--------------------------------------------------------------------------
+*/
+
+Route::get(
+    '/horarios/generador',
+    [GeneradorHorarioController::class, 'index']
+)->name('horarios.generador');
+
+Route::post(
+    '/horarios/generador/parcial',
+    [GeneradorHorarioController::class, 'generarParcial']
+)->name('horarios.generador.parcial');
+
+Route::post(
+    '/horarios/generador/completa',
+    [GeneradorHorarioController::class, 'generarCompleta']
+)->name('horarios.generador.completa');
+
+Route::post(
+    '/horarios/generador/{propuesta}/aplicar',
+    [GeneradorHorarioController::class, 'aplicar']
+)->name('horarios.generador.aplicar');
+
+
+    /*CITATORIOS*/
 
     Route::resource('citatorios', CitatorioController::class);
 
@@ -257,6 +325,20 @@ Route::get(
         '/citatorios/{citatorio}/notificar',
         [CitatorioController::class, 'notificar']
     )->name('citatorios.notificar');
+   /*
+|--------------------------------------------------------------------------
+| EVENTOS Y ACTIVIDADES ESCOLARES
+|--------------------------------------------------------------------------
+*/
+Route::get(
+    '/eventos/calendario',
+    [EventoController::class, 'calendario']
+)->name('eventos.calendario');
+
+Route::resource('eventos', EventoController::class);
+
+Route::get('/prueba-correo', [PruebaCorreoController::class, 'enviar'])
+    ->name('prueba.correo');
 
     /*
     |--------------------------------------------------------------------------
@@ -266,145 +348,210 @@ Route::get(
 
     Route::resource('incidencias', IncidenciaController::class);
 
+    /*CALIFICACIONES*/
+
+Route::get(
+    '/calificaciones',
+    [CalificacionController::class, 'index']
+)->name('calificaciones.index');
+
+Route::post(
+    '/calificaciones',
+    [CalificacionController::class, 'store']
+)->name('calificaciones.store');
+
+Route::get(
+    '/calificaciones/boleta/{alumno}',
+    [CalificacionController::class, 'boleta']
+)->name('calificaciones.boleta');
     /*
     |--------------------------------------------------------------------------
     | MÓDULO DE TUTORÍAS
     |--------------------------------------------------------------------------
     */
 
-    // ACTIVIDADES GRUPALES
+    // Actividades grupales
     Route::resource(
         'tutorias/actividades',
         ActividadTutoriaController::class
     )->names('tutorias.actividades');
 
-    // LISTADO DE EXPEDIENTES
+    // Listado de expedientes
     Route::get(
         'tutorias/expedientes',
         [ExpedienteTutoriaController::class, 'index']
     )->name('tutorias.expedientes.index');
 
-    // EXPEDIENTE INDIVIDUAL DEL ALUMNO
+    // Expediente individual del alumno
     Route::get(
         'tutorias/alumnos/{alumno}/expediente',
         [ExpedienteTutoriaController::class, 'show']
     )->name('tutorias.expedientes.show');
 
-    // REGISTRAR SEGUIMIENTOS
+    // Registrar seguimientos
     Route::post(
         'tutorias/{tutoria}/seguimientos',
         [SeguimientoTutoriaController::class, 'store']
     )->name('tutorias.seguimientos.store');
 
-    // ACTUALIZAR SEGUIMIENTOS
+    // Actualizar seguimientos
     Route::put(
         'tutorias/seguimientos/{seguimiento}',
         [SeguimientoTutoriaController::class, 'update']
     )->name('tutorias.seguimientos.update');
 
-    // ATENCIÓN INDIVIDUAL
+    // Atención individual
     Route::resource('tutorias', TutoriaController::class);
-    
-    Route::get(
-    'prestamos_equipos/buscar-alumnos',
-    [PrestamoEquipoController::class, 'buscarAlumnos']
-)->name('prestamos_equipos.buscar_alumnos');
 
-Route::get(
-    'prestamos_equipos/materias-por-docente/{id}',
-    [PrestamoEquipoController::class, 'materiasPorDocente']
-)->name('prestamos_equipos.materias_por_docente');
-    /*
-    |--------------------------------------------------------------------------
-    | PRÉSTAMO DE EQUIPO TECNOLÓGICO
-    |--------------------------------------------------------------------------
-    */
-    
-    // INVENTARIO DE EQUIPOS TECNOLÓGICOS
-Route::resource(
-    'equipos_tecnologicos',
-    EquipoTecnologicoController::class
-)->parameters([
-    'equipos_tecnologicos' => 'equipoTecnologico'
-]);
-    // RESERVACIONES
+    /*PRÉSTAMO DE EQUIPO TECNOLÓGICO*/
+
+    // Buscar alumnos
+    Route::get(
+        'prestamos_equipos/buscar-alumnos',
+        [PrestamoEquipoController::class, 'buscarAlumnos']
+    )->name('prestamos_equipos.buscar_alumnos');
+
+    // Materias por docente
+    Route::get(
+        'prestamos_equipos/materias-por-docente/{id}',
+        [PrestamoEquipoController::class, 'materiasPorDocente']
+    )->name('prestamos_equipos.materias_por_docente');
+
+    // Inventario de equipos tecnológicos
+    Route::resource(
+        'equipos_tecnologicos',
+        EquipoTecnologicoController::class
+    )->parameters([
+        'equipos_tecnologicos' => 'equipoTecnologico',
+    ]);
+
+    /*RESERVACIONES DE EQUIPOS*/
+
     Route::prefix('reservaciones-equipos')
         ->name('reservaciones_equipos.')
         ->group(function () {
 
-            // LISTADO
+            // Listado
             Route::get(
                 '/',
                 [ReservacionEquipoController::class, 'index']
             )->name('index');
 
-            // FORMULARIO DE RESERVACIÓN
+            // Formulario de reservación
             Route::get(
                 '/crear',
                 [ReservacionEquipoController::class, 'create']
             )->name('create');
 
-            // BUSCAR ALUMNOS
+            // Buscar alumnos
             Route::get(
                 '/buscar-alumnos',
                 [ReservacionEquipoController::class, 'buscarAlumnos']
             )->name('buscar_alumnos');
 
-            // MATERIAS POR SEMESTRE
+            // Materias por semestre
             Route::get(
                 '/materias-por-semestre',
                 [ReservacionEquipoController::class, 'materiasPorSemestre']
             )->name('materias_por_semestre');
 
-            // CALENDARIO
+            // Calendario
             Route::get(
                 '/calendario',
                 [ReservacionEquipoController::class, 'calendario']
             )->name('calendario');
 
-            // GUARDAR RESERVACIÓN
+            // Guardar reservación
             Route::post(
                 '/',
                 [ReservacionEquipoController::class, 'store']
             )->name('store');
 
-            // APROBAR RESERVACIÓN
+            // Aprobar reservación
             Route::patch(
                 '/{reservacionEquipo}/aprobar',
                 [ReservacionEquipoController::class, 'aprobar']
             )->name('aprobar');
 
-            // RECHAZAR RESERVACIÓN
+            // Rechazar reservación
             Route::patch(
                 '/{reservacionEquipo}/rechazar',
                 [ReservacionEquipoController::class, 'rechazar']
             )->name('rechazar');
 
-            // CANCELAR RESERVACIÓN
+            // Cancelar reservación
             Route::patch(
                 '/{reservacionEquipo}/cancelar',
                 [ReservacionEquipoController::class, 'cancelar']
             )->name('cancelar');
 
-            // VER DETALLE
+            // Ver detalle
             Route::get(
                 '/{reservacionEquipo}',
                 [ReservacionEquipoController::class, 'show']
             )->name('show');
         });
 
-    /*
-    |--------------------------------------------------------------------------
-    | PRÉSTAMOS TRADICIONALES
-    |--------------------------------------------------------------------------
-    */
+    /*CICLOS ESCOLARES*/
+    Route::resource(
+        'ciclos-escolares',
+        CicloEscolarController::class
+    )->except(['show']);
 
+    Route::patch(
+        'ciclos-escolares/{id}/activar',
+        [CicloEscolarController::class, 'activar']
+    )->name('ciclos-escolares.activar');
+
+// Administración de ciclos anuales
 Route::resource(
-    'prestamos_equipos',
-    PrestamoEquipoController::class
-)->parameters([
-    'prestamos_equipos' => 'prestamoEquipo'
-]);
+    'ciclos-anuales',
+    CicloAnualController::class
+)->except(['show']);
+
+Route::patch(
+    'ciclos-anuales/{id}/activar',
+    [CicloAnualController::class, 'activar']
+)->name('ciclos-anuales.activar');
+
+/*NOTIFICACIONES A DOCENTES*/
+Route::get(
+    '/notificaciones',
+    [NotificacionDocenteController::class, 'index']
+)->name('notificaciones.index');
+
+Route::get(
+    '/notificaciones/crear',
+    [NotificacionDocenteController::class, 'create']
+)->name('notificaciones.create');
+
+Route::post(
+    '/notificaciones',
+    [NotificacionDocenteController::class, 'store']
+)->name('notificaciones.store');
+
+Route::get(
+    '/notificaciones/{id}',
+    [NotificacionDocenteController::class, 'show']
+)->name('notificaciones.show');
+
+    /*PRÉSTAMOS TRADICIONALES*/
+
+    Route::resource(
+        'prestamos_equipos',
+        PrestamoEquipoController::class
+    )->parameters([
+        'prestamos_equipos' => 'prestamoEquipo',
+    ]);
 
 });
-require __DIR__.'/auth.php';
+/*
+|--------------------------------------------------------------------------
+| RECURSOS DE HORARIOS
+|--------------------------------------------------------------------------
+*/
+
+Route::resource('horarios', HorarioController::class);
+
+/* AUTENTICACIÓN */
+require __DIR__ . '/auth.php';

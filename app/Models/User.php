@@ -50,4 +50,10 @@ public function rol(): BelongsTo
             'password' => 'hashed',
         ];
     }
+
+public function movimientosAlumnos()
+{
+    return $this->hasMany(HistorialGrupo::class, 'usuario_id');
+}
+
 }

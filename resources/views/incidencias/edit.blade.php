@@ -569,7 +569,7 @@
                             id="lugar"
                             maxlength="150"
                             value="{{ old('lugar', $incidencia->lugar) }}"
-                            placeholder="Ejemplo: Aula 3, patio, laboratorio..."
+                            placeholder="Ejemplo: salon 3, patio, laboratorio..."
                         >
 
                         @error('lugar')

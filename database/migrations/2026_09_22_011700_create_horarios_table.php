@@ -14,11 +14,6 @@ return new class extends Migration
             $table->foreignId('asignacion_materia_id')
                 ->constrained('asignaciones_materias')
                 ->cascadeOnDelete();
-
-            $table->foreignId('aula_id')
-                ->constrained('aulas')
-                ->restrictOnDelete();
-
             $table->string('dia', 15);
 
             $table->time('hora_inicio');

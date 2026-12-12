@@ -7,7 +7,7 @@ use App\Models\AsignacionMateria;
 use App\Models\Grupo;
 use App\Models\Docente;
 use App\Models\Materia;
-use App\Models\Aula;
+use App\Models\CicloEscolar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
@@ -20,16 +20,23 @@ class HorarioController extends Controller
      */
     public function capturaRapida(Request $request)
     {
-        $grupos = Grupo::orderBy('grado')
-            ->orderBy('nombre')
-            ->get();
+        $cicloActivoId = $this->cicloActivoId();
+
+        $grupos = $cicloActivoId
+            ? Grupo::where('ciclo_escolar_id', $cicloActivoId)
+                ->orderBy('grado')
+                ->orderBy('nombre')
+                ->get()
+            : collect();
 
         $grupoSeleccionado = null;
         $asignaciones = collect();
         $horarios = collect();
 
         if ($request->filled('grupo_id')) {
-            $grupoSeleccionado = Grupo::findOrFail($request->grupo_id);
+            $grupoSeleccionado = Grupo::where('id', $request->grupo_id)
+                ->where('ciclo_escolar_id', $cicloActivoId)
+                ->firstOrFail();
 
             $asignaciones = AsignacionMateria::with([
                 'docente',
@@ -49,7 +56,7 @@ class HorarioController extends Controller
                 'asignacionMateria.docente',
                 'asignacionMateria.materia',
                 'asignacionMateria.grupo',
-                'aula',
+        
             ])
                 ->whereHas('asignacionMateria', function ($query) use ($grupoSeleccionado) {
                     $query->where('grupo_id', $grupoSeleccionado->id)
@@ -80,7 +87,17 @@ class HorarioController extends Controller
             'clases.*.*' => ['nullable', 'integer', 'exists:asignaciones_materias,id'],
         ]);
 
-        $grupo = Grupo::findOrFail($datos['grupo_id']);
+        $cicloActivoId = $this->cicloActivoId();
+
+        if (!$cicloActivoId) {
+            throw ValidationException::withMessages([
+                'grupo_id' => 'No hay un periodo escolar activo para registrar horarios.',
+            ]);
+        }
+
+        $grupo = Grupo::where('id', $datos['grupo_id'])
+            ->where('ciclo_escolar_id', $cicloActivoId)
+            ->firstOrFail();
 
         $dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
 
@@ -158,22 +175,8 @@ class HorarioController extends Controller
                         ]);
                     }
 
-                    $aula = $this->buscarAulaDisponible(
-                        $asignacion,
-                        $dia,
-                        $bloque['inicio'],
-                        $bloque['fin']
-                    );
-
-                    if (!$aula) {
-                        throw ValidationException::withMessages([
-                            'clases' => 'No hay aulas disponibles el ' . $dia . ' de ' . $bloque['inicio'] . ' a ' . $bloque['fin'] . '.',
-                        ]);
-                    }
-
                     Horario::create([
                         'asignacion_materia_id' => $asignacion->id,
-                        'aula_id' => $aula->id,
                         'dia' => $dia,
                         'hora_inicio' => $bloque['inicio'],
                         'hora_fin' => $bloque['fin'],
@@ -200,88 +203,92 @@ class HorarioController extends Controller
      */
     public function index(Request $request)
     {
-        $grado = $request->grado;
-        $grupoId = $request->grupo_id;
-        $docenteId = $request->docente_id;
-        $semestre = $request->semestre;
+        $grado = $request->query('grado');
+        $grupoId = $request->query('grupo_id');
+        $docenteId = $request->query('docente_id');
+        $semestre = $request->query('semestre');
+
+        // Periodos disponibles y periodo seleccionado (por defecto, el activo).
+        $ciclosEscolares = CicloEscolar::orderByDesc('fecha_inicio')
+            ->orderByDesc('id')
+            ->get();
+
+        $cicloActivoId = $this->cicloActivoId();
+        $cicloSolicitado = $request->query('ciclo_escolar_id', $cicloActivoId);
+        $cicloSeleccionado = $cicloSolicitado
+            ? $ciclosEscolares->firstWhere('id', (int) $cicloSolicitado)
+            : null;
+
+        if (!$cicloSeleccionado && $cicloActivoId) {
+            $cicloSeleccionado = $ciclosEscolares->firstWhere('id', $cicloActivoId);
+        }
+
+        $cicloSeleccionadoId = $cicloSeleccionado?->id;
 
         $query = Horario::with([
             'asignacionMateria.docente',
             'asignacionMateria.materia',
             'asignacionMateria.grupo',
             'asignacionMateria.cicloEscolar',
-            'aula',
         ]);
 
-        // Filtrar por grado.
+        if ($cicloSeleccionadoId) {
+            $query->whereHas('asignacionMateria', function ($q) use ($cicloSeleccionadoId) {
+                $q->where('ciclo_escolar_id', $cicloSeleccionadoId);
+            });
+        } else {
+            $query->whereRaw('1 = 0');
+        }
+
         if ($grado !== null && $grado !== '') {
             $query->whereHas('asignacionMateria.grupo', function ($q) use ($grado) {
                 $q->where('grado', $grado);
             });
         }
 
-        // Filtrar por grupo.
         if ($grupoId !== null && $grupoId !== '') {
             $query->whereHas('asignacionMateria.grupo', function ($q) use ($grupoId) {
                 $q->where('id', $grupoId);
             });
         }
 
-        // Filtrar por docente.
         if ($docenteId !== null && $docenteId !== '') {
             $query->whereHas('asignacionMateria.docente', function ($q) use ($docenteId) {
                 $q->where('id', $docenteId);
             });
         }
 
-        // Filtrar por semestre de la materia.
         if ($semestre !== null && $semestre !== '') {
             $query->whereHas('asignacionMateria.materia', function ($q) use ($semestre) {
                 $q->where('semestre', $semestre);
             });
         }
 
-        // Ordenar los horarios por día y hora.
         $horarios = $query
-            ->orderByRaw("
-                FIELD(
-                    dia,
-                    'Lunes',
-                    'Martes',
-                    'Miércoles',
-                    'Jueves',
-                    'Viernes'
-                )
-            ")
+            ->orderByRaw("FIELD(dia, 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes')")
             ->orderBy('hora_inicio')
             ->get();
 
-        // Grados disponibles.
-        $grados = Grupo::select('grado')
-            ->distinct()
-            ->orderBy('grado')
-            ->pluck('grado');
+        $grados = $cicloSeleccionadoId
+            ? Grupo::where('ciclo_escolar_id', $cicloSeleccionadoId)
+                ->select('grado')->distinct()->orderBy('grado')->pluck('grado')
+            : collect();
 
-        // Grupos disponibles.
-        $grupos = Grupo::orderBy('grado')
-            ->orderBy('nombre')
-            ->get();
+        $grupos = $cicloSeleccionadoId
+            ? Grupo::where('ciclo_escolar_id', $cicloSeleccionadoId)
+                ->orderBy('grado')->orderBy('nombre')->get()
+            : collect();
 
-        // Docentes disponibles.
-        $docentes = Docente::orderBy('apellidos')
-            ->orderBy('nombres')
-            ->get();
+        $docentes = Docente::orderBy('apellidos')->orderBy('nombres')->get();
 
-        // Semestres que tienen materias asignadas.
-        $semestres = Materia::query()
-            ->whereNotNull('semestre')
-            ->whereIn('id', function ($subquery) {
-                $subquery->select('materia_id')
-                    ->from('asignaciones_materias');
-            })
-            ->distinct()
-            ->orderBy('semestre')
-            ->pluck('semestre');
+        // Mostrar los semestres configurados en el periodo seleccionado.
+        $semestresConfigurados = $cicloSeleccionado?->semestres ?? [];
+        $semestres = collect($semestresConfigurados)
+            ->map(fn ($valor) => (int) $valor)
+            ->filter(fn ($valor) => $valor >= 1 && $valor <= 6)
+            ->unique()
+            ->sort()
+            ->values();
 
         return view('horarios.index', compact(
             'horarios',
@@ -292,7 +299,11 @@ class HorarioController extends Controller
             'grupoId',
             'docenteId',
             'semestre',
-            'semestres'
+            'semestres',
+            'ciclosEscolares',
+            'cicloSeleccionado',
+            'cicloSeleccionadoId',
+            'cicloActivoId'
         ));
     }
 
@@ -301,6 +312,8 @@ class HorarioController extends Controller
      */
     public function create()
     {
+        $cicloActivoId = $this->cicloActivoId();
+
         $docentes = Docente::orderBy('apellidos')
             ->orderBy('nombres')
             ->get();
@@ -308,17 +321,22 @@ class HorarioController extends Controller
         $materias = Materia::orderBy('nombre')
             ->get();
 
-        $grupos = Grupo::orderBy('grado')
-            ->orderBy('nombre')
-            ->get();
+        $grupos = $cicloActivoId
+            ? Grupo::where('ciclo_escolar_id', $cicloActivoId)
+                ->orderBy('grado')
+                ->orderBy('nombre')
+                ->get()
+            : collect();
 
-        $asignaciones = AsignacionMateria::with([
-            'docente',
-            'materia',
-            'grupo',
-            'cicloEscolar',
-        ])
-            ->get()
+        $asignaciones = $cicloActivoId
+            ? AsignacionMateria::with([
+                'docente',
+                'materia',
+                'grupo',
+                'cicloEscolar',
+            ])
+                ->where('ciclo_escolar_id', $cicloActivoId)
+                ->get()
             ->sortBy(function ($asignacion) {
                 return
                     ($asignacion->docente->apellidos ?? '') . ' ' .
@@ -327,7 +345,8 @@ class HorarioController extends Controller
                     ($asignacion->grupo->grado ?? '') . ' ' .
                     ($asignacion->grupo->nombre ?? '');
             })
-            ->values();
+                ->values()
+            : collect();
 
         return view('horarios.create', compact(
             'docentes',
@@ -338,7 +357,7 @@ class HorarioController extends Controller
     }
 
     /**
-     * Registrar un horario y asignar un aula automáticamente.
+     * Registrar un horario.
      */
     public function store(Request $request)
     {
@@ -382,7 +401,9 @@ class HorarioController extends Controller
             'docente',
             'materia',
             'grupo',
-        ])->findOrFail($request->asignacion_materia_id);
+        ])->where('id', $request->asignacion_materia_id)
+            ->where('ciclo_escolar_id', $this->cicloActivoId())
+            ->firstOrFail();
 
         $conflicto = $this->buscarConflicto(
             $asignacion,
@@ -397,24 +418,8 @@ class HorarioController extends Controller
                 ->withInput();
         }
 
-        $aula = $this->buscarAulaDisponible(
-            $asignacion,
-            $request->dia,
-            $request->hora_inicio,
-            $request->hora_fin
-        );
-
-        if (!$aula) {
-            return back()
-                ->withErrors([
-                    'horario' => 'No hay aulas disponibles en ese día y horario. Prueba con otro horario.',
-                ])
-                ->withInput();
-        }
-
         Horario::create([
             'asignacion_materia_id' => $asignacion->id,
-            'aula_id' => $aula->id,
             'dia' => $request->dia,
             'hora_inicio' => $request->hora_inicio,
             'hora_fin' => $request->hora_fin,
@@ -424,7 +429,7 @@ class HorarioController extends Controller
             ->route('horarios.index')
             ->with(
                 'success',
-                'Horario registrado correctamente. Aula asignada automáticamente: ' . $aula->nombre . '.'
+                'Horario registrado correctamente.'
             );
     }
      
@@ -433,14 +438,15 @@ class HorarioController extends Controller
  */
 public function imprimirGrupo(string $grupo)
 {
-    $grupo = Grupo::findOrFail($grupo);
+    $grupo = Grupo::where('id', $grupo)
+        ->where('ciclo_escolar_id', $this->cicloActivoId())
+        ->firstOrFail();
 
     $horarios = Horario::with([
         'asignacionMateria.docente',
         'asignacionMateria.materia',
         'asignacionMateria.grupo',
         'asignacionMateria.cicloEscolar',
-        'aula',
     ])
         ->whereHas('asignacionMateria', function ($query) use ($grupo) {
             $query->where('grupo_id', $grupo->id)
@@ -488,7 +494,65 @@ public function imprimirGrupo(string $grupo)
         'bloques'
     ));
 }
+/**
+ * Generar el horario semanal de un docente para imprimir.
+ * Incluye todas sus materias, grupos y semestres.
+ */
+public function imprimirDocente(string $docente)
+{
+    $docente = Docente::findOrFail($docente);
 
+    $horarios = Horario::with([
+        'asignacionMateria.docente',
+        'asignacionMateria.materia',
+        'asignacionMateria.grupo',
+        'asignacionMateria.cicloEscolar',
+    ])
+        ->whereHas('asignacionMateria', function ($query) use ($docente) {
+            $query->where('docente_id', $docente->id)
+                ->where('ciclo_escolar_id', $this->cicloActivoId());
+        })
+        ->get()
+        ->sortBy(function ($horario) {
+            $ordenDias = [
+                'Lunes' => 1,
+                'Martes' => 2,
+                'Miércoles' => 3,
+                'Jueves' => 4,
+                'Viernes' => 5,
+            ];
+
+            return ($ordenDias[$horario->dia] ?? 99)
+                . '-' . $horario->hora_inicio;
+        })
+        ->values();
+
+    $diasSemana = [
+        'Lunes',
+        'Martes',
+        'Miércoles',
+        'Jueves',
+        'Viernes',
+    ];
+
+    $bloques = [
+        ['inicio' => '07:00', 'fin' => '07:50'],
+        ['inicio' => '07:50', 'fin' => '08:40'],
+        ['inicio' => '08:40', 'fin' => '09:30'],
+        ['inicio' => '10:00', 'fin' => '10:50'],
+        ['inicio' => '10:50', 'fin' => '11:40'],
+        ['inicio' => '11:40', 'fin' => '12:30'],
+        ['inicio' => '12:30', 'fin' => '13:20'],
+        ['inicio' => '13:20', 'fin' => '14:10'],
+    ];
+
+    return view('horarios.imprimir-docente', compact(
+        'docente',
+        'horarios',
+        'diasSemana',
+        'bloques'
+    ));
+}
     /**
      * Mostrar los detalles de un horario.
      */
@@ -499,7 +563,6 @@ public function imprimirGrupo(string $grupo)
             'asignacionMateria.materia',
             'asignacionMateria.grupo',
             'asignacionMateria.cicloEscolar',
-            'aula',
         ])->findOrFail($id);
 
         return view('horarios.show', compact('horario'));
@@ -510,13 +573,18 @@ public function imprimirGrupo(string $grupo)
      */
     public function edit(string $id)
     {
+        $cicloActivoId = $this->cicloActivoId();
+
         $horario = Horario::with([
             'asignacionMateria.docente',
             'asignacionMateria.materia',
             'asignacionMateria.grupo',
             'asignacionMateria.cicloEscolar',
-            'aula',
-        ])->findOrFail($id);
+        ])
+            ->whereHas('asignacionMateria', function ($query) use ($cicloActivoId) {
+                $query->where('ciclo_escolar_id', $cicloActivoId);
+            })
+            ->findOrFail($id);
 
         $docentes = Docente::orderBy('apellidos')
             ->orderBy('nombres')
@@ -525,16 +593,19 @@ public function imprimirGrupo(string $grupo)
         $materias = Materia::orderBy('nombre')
             ->get();
 
-        $grupos = Grupo::orderBy('grado')
-            ->orderBy('nombre')
-            ->get();
+        $grupos = $cicloActivoId
+            ? Grupo::where('ciclo_escolar_id', $cicloActivoId)
+                ->orderBy('grado')
+                ->orderBy('nombre')
+                ->get()
+            : collect();
 
         $asignaciones = AsignacionMateria::with([
             'docente',
             'materia',
             'grupo',
             'cicloEscolar',
-        ])->get();
+        ])->where('ciclo_escolar_id', $cicloActivoId)->get();
 
         return view('horarios.edit', compact(
             'horario',
@@ -550,7 +621,11 @@ public function imprimirGrupo(string $grupo)
      */
     public function update(Request $request, string $id)
     {
-        $horario = Horario::findOrFail($id);
+        $cicloActivoId = $this->cicloActivoId();
+
+        $horario = Horario::whereHas('asignacionMateria', function ($query) use ($cicloActivoId) {
+            $query->where('ciclo_escolar_id', $cicloActivoId);
+        })->findOrFail($id);
 
         $validator = Validator::make($request->all(), [
             'asignacion_materia_id' => [
@@ -592,7 +667,9 @@ public function imprimirGrupo(string $grupo)
             'docente',
             'materia',
             'grupo',
-        ])->findOrFail($request->asignacion_materia_id);
+        ])->where('id', $request->asignacion_materia_id)
+            ->where('ciclo_escolar_id', $cicloActivoId)
+            ->firstOrFail();
 
         $conflicto = $this->buscarConflicto(
             $asignacion,
@@ -608,25 +685,8 @@ public function imprimirGrupo(string $grupo)
                 ->withInput();
         }
 
-        $aula = $this->buscarAulaDisponible(
-            $asignacion,
-            $request->dia,
-            $request->hora_inicio,
-            $request->hora_fin,
-            $horario->id
-        );
-
-        if (!$aula) {
-            return back()
-                ->withErrors([
-                    'horario' => 'No hay aulas disponibles en ese día y horario. Prueba con otro horario.',
-                ])
-                ->withInput();
-        }
-
         $horario->update([
             'asignacion_materia_id' => $asignacion->id,
-            'aula_id' => $aula->id,
             'dia' => $request->dia,
             'hora_inicio' => $request->hora_inicio,
             'hora_fin' => $request->hora_fin,
@@ -634,10 +694,7 @@ public function imprimirGrupo(string $grupo)
 
         return redirect()
             ->route('horarios.index')
-            ->with(
-                'success',
-                'Horario actualizado correctamente. Aula asignada automáticamente: ' . $aula->nombre . '.'
-            );
+            ->with('success', 'Horario actualizado correctamente.');
     }
 
     /**
@@ -645,7 +702,11 @@ public function imprimirGrupo(string $grupo)
      */
     public function destroy(string $id)
     {
-        $horario = Horario::findOrFail($id);
+        $cicloActivoId = $this->cicloActivoId();
+
+        $horario = Horario::whereHas('asignacionMateria', function ($query) use ($cicloActivoId) {
+            $query->where('ciclo_escolar_id', $cicloActivoId);
+        })->findOrFail($id);
 
         $horario->delete();
 
@@ -667,8 +728,15 @@ public function actualizarCapturaRapida(Request $request, string $horario)
         ],
     ]);
 
-    $registro = Horario::findOrFail($horario);
-    $grupo = Grupo::findOrFail($datos['grupo_id']);
+    $cicloActivoId = $this->cicloActivoId();
+
+    $registro = Horario::whereHas('asignacionMateria', function ($query) use ($cicloActivoId) {
+        $query->where('ciclo_escolar_id', $cicloActivoId);
+    })->findOrFail($horario);
+
+    $grupo = Grupo::where('id', $datos['grupo_id'])
+        ->where('ciclo_escolar_id', $cicloActivoId)
+        ->firstOrFail();
 
     // Verificar que la clase pertenezca al grupo seleccionado.
     $perteneceAlGrupo = AsignacionMateria::where(
@@ -676,6 +744,7 @@ public function actualizarCapturaRapida(Request $request, string $horario)
         $registro->asignacion_materia_id
     )
         ->where('grupo_id', $grupo->id)
+        ->where('ciclo_escolar_id', $cicloActivoId)
         ->exists();
 
     if (!$perteneceAlGrupo) {
@@ -694,6 +763,7 @@ public function actualizarCapturaRapida(Request $request, string $horario)
         $datos['asignacion_materia_id']
     )
         ->where('grupo_id', $grupo->id)
+        ->where('ciclo_escolar_id', $cicloActivoId)
         ->first();
 
     if (!$asignacion) {
@@ -722,29 +792,7 @@ public function actualizarCapturaRapida(Request $request, string $horario)
             ])
             ->withErrors(['clase' => $conflicto]);
     }
-
-    // Buscar un aula disponible para la nueva asignación.
-    $aula = $this->buscarAulaDisponible(
-        $asignacion,
-        $registro->dia,
-        substr((string) $registro->hora_inicio, 0, 5),
-        substr((string) $registro->hora_fin, 0, 5),
-        $registro->id
-    );
-
-    if (!$aula) {
-        return redirect()
-            ->route('horarios.captura-rapida', [
-                'grupo_id' => $grupo->id,
-            ])
-            ->withErrors([
-                'clase' => 'No hay un aula disponible para ese horario.',
-            ]);
-    }
-
-    // Actualizar la materia y el aula, conservando día y horario.
     $registro->asignacion_materia_id = $asignacion->id;
-    $registro->aula_id = $aula->id;
     $registro->save();
 
     return redirect()
@@ -763,8 +811,15 @@ public function eliminarCapturaRapida(Request $request, string $horario)
         'grupo_id' => ['required', 'exists:grupos,id'],
     ]);
 
-    $registro = Horario::findOrFail($horario);
-    $grupo = Grupo::findOrFail($datos['grupo_id']);
+    $cicloActivoId = $this->cicloActivoId();
+
+    $registro = Horario::whereHas('asignacionMateria', function ($query) use ($cicloActivoId) {
+        $query->where('ciclo_escolar_id', $cicloActivoId);
+    })->findOrFail($horario);
+
+    $grupo = Grupo::where('id', $datos['grupo_id'])
+        ->where('ciclo_escolar_id', $cicloActivoId)
+        ->firstOrFail();
 
     // Impedir que se elimine una clase de otro grupo.
     $perteneceAlGrupo = AsignacionMateria::where(
@@ -772,6 +827,7 @@ public function eliminarCapturaRapida(Request $request, string $horario)
         $registro->asignacion_materia_id
     )
         ->where('grupo_id', $grupo->id)
+        ->where('ciclo_escolar_id', $cicloActivoId)
         ->exists();
 
     if (!$perteneceAlGrupo) {
@@ -792,6 +848,16 @@ public function eliminarCapturaRapida(Request $request, string $horario)
         ])
         ->with('success', 'La clase se eliminó correctamente.');
 }
+
+    /**
+     * Obtener el identificador del periodo escolar activo.
+     */
+    private function cicloActivoId(): ?int
+    {
+        return CicloEscolar::where('activo', true)
+            ->orderByDesc('fecha_inicio')
+            ->value('id');
+    }
 
     /**
      * Comprobar que el docente y el grupo no tengan
@@ -832,43 +898,6 @@ public function eliminarCapturaRapida(Request $request, string $horario)
 
         if ($conflictoGrupo) {
             return 'El grupo ya tiene otra materia programada durante ese horario.';
-        }
-
-        return null;
-    }
-
-    /**
-     * Buscar un aula disponible que no tenga otra clase
-     * traslapada en ese horario y ciclo escolar.
-     */
-    private function buscarAulaDisponible(
-        AsignacionMateria $asignacion,
-        string $dia,
-        string $horaInicio,
-        string $horaFin,
-        ?int $excluirHorarioId = null
-    ): ?Aula {
-        $aulas = Aula::where('disponible', true)
-            ->orderBy('id')
-            ->get();
-
-        foreach ($aulas as $aula) {
-            $ocupada = Horario::query()
-                ->where('aula_id', $aula->id)
-                ->where('dia', $dia)
-                ->where('hora_inicio', '<', $horaFin)
-                ->where('hora_fin', '>', $horaInicio)
-                ->whereHas('asignacionMateria', function ($query) use ($asignacion) {
-                    $query->where('ciclo_escolar_id', $asignacion->ciclo_escolar_id);
-                })
-                ->when($excluirHorarioId, function ($query) use ($excluirHorarioId) {
-                    $query->where('id', '!=', $excluirHorarioId);
-                })
-                ->exists();
-
-            if (!$ocupada) {
-                return $aula;
-            }
         }
 
         return null;

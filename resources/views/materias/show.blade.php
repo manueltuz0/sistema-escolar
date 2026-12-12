@@ -1,106 +1,174 @@
 
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detalles de la Materia</title>
-
+<x-app-layout>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
+        .materia-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
         }
 
-        .contenedor {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        .materia-card {
+            background: #FFFFFF;
+            border: 1px solid #E7D9DE;
+            border-top: 5px solid #7B1E3A;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 15px rgba(65, 18, 36, .05);
         }
 
-        h1 {
-            color: #333;
+        .materia-card h1 {
+            color: #7B1E3A;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .descripcion-pagina {
+            color: #786A70;
+            font-size: 13px;
             margin-bottom: 25px;
         }
 
         .dato {
-            margin-bottom: 18px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+            border-bottom: 1px solid #E7D9DE;
         }
 
         .dato strong {
             display: block;
-            color: #555;
-            margin-bottom: 5px;
+            color: #786A70;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .dato span {
+            display: block;
+            color: #33262B;
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .clave {
+            display: inline-block !important;
+            width: fit-content;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #F8EDF0;
+            color: #7B1E3A !important;
+            font-weight: 800 !important;
+        }
+
+        .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
         }
 
         .boton {
-            display: inline-block;
-            padding: 10px 18px;
-            background: #2563eb;
-            color: white;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
             text-decoration: none;
-            border-radius: 5px;
-            margin-top: 15px;
+            cursor: pointer;
+            border: 1px solid #7B1E3A;
         }
 
-        .volver {
-            background: #6b7280;
-            margin-left: 8px;
+        .editar {
+            background: #7B1E3A;
+            color: #FFFFFF;
+        }
+
+        .editar:hover {
+            background: #5D142B;
+        }
+
+        .regresar {
+            background: #FFFFFF;
+            color: #7B1E3A;
+        }
+
+        .regresar:hover {
+            background: #F8F4F5;
+        }
+
+        @media(max-width: 600px) {
+            .materia-container {
+                padding: 18px 12px;
+            }
+
+            .materia-card {
+                padding: 20px 16px;
+            }
+
+            .boton {
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
     </style>
-</head>
-<body>
 
-<div class="contenedor">
+    <div class="materia-container">
+        <div class="materia-card">
 
-    <h1>Detalles de la Materia</h1>
+            <h1>Detalles de la materia</h1>
 
-    <div class="dato">
-        <strong>ID:</strong>
-        {{ $materia->id }}
+            <p class="descripcion-pagina">
+                Consulta la información registrada en el catálogo académico.
+            </p>
+
+            <div class="dato">
+                <strong>ID del registro</strong>
+                <span>{{ $materia->id }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Clave de la materia</strong>
+                <span class="clave">
+                    {{ $materia->clave }}
+                </span>
+            </div>
+
+            <div class="dato">
+                <strong>Nombre de la materia</strong>
+                <span>{{ $materia->nombre }}</span>
+            </div>
+
+            <div class="dato">
+                <strong>Semestre</strong>
+                <span>
+    {{ $materia->semestre
+        ? $materia->semestre . '° semestre'
+        : 'Pendiente de asignar' }}
+</span>
+            </div>
+
+            <div class="dato">
+                <strong>Descripción</strong>
+                <span>{{ $materia->descripcion ?: 'Sin descripción' }}</span>
+            </div>
+
+            <div class="botones">
+
+                <a
+                    href="{{ route('materias.edit', $materia->id) }}"
+                    class="boton editar">
+                    Editar materia
+                </a>
+
+                <a
+                    href="{{ route('materias.index') }}"
+                    class="boton regresar">
+                    Regresar
+                </a>
+
+            </div>
+
+        </div>
     </div>
-
-    <div class="dato">
-        <strong>Clave:</strong>
-        {{ $materia->clave }}
-    </div>
-
-    <div class="dato">
-        <strong>Nombre:</strong>
-        {{ $materia->nombre }}
-    </div>
-
-    <div class="dato">
-        <strong>Horas por semana:</strong>
-        {{ $materia->horas_semana }}
-    </div>
-
-    <div class="dato">
-        <strong>Descripción:</strong>
-        {{ $materia->descripcion ?: 'Sin descripción' }}
-    </div>
-
-    <div class="dato">
-        <strong>Estado:</strong>
-        {{ $materia->activa ? 'Activa' : 'Inactiva' }}
-    </div>
-
-    <a href="{{ route('materias.edit', $materia->id) }}" class="boton">
-        Editar materia
-    </a>
-
-    <a href="{{ route('materias.index') }}" class="boton volver">
-        Regresar
-    </a>
-
-</div>
-
-</body>
-</html>
+</x-app-layout>

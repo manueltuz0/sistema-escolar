@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AsignacionMateria extends Model
 {
@@ -37,5 +38,13 @@ class AsignacionMateria extends Model
     public function cicloEscolar(): BelongsTo
     {
         return $this->belongsTo(CicloEscolar::class, 'ciclo_escolar_id');
+    }
+    /*DISTRIBUCIONES DE CARGA ACADÉMICA*/
+    public function distribucionesCarga(): HasMany
+    {
+        return $this->hasMany(
+            DistribucionCarga::class,
+            'asignacion_materia_id'
+        );
     }
 }

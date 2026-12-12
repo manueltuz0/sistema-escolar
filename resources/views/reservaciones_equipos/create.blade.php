@@ -1,13 +1,13 @@
 
 <x-app-layout>
-    <div class="min-h-screen bg-gray-100 py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="min-h-screen bg-[#f7f3f5] py-8 sm:py-10">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
 
             {{-- ENCABEZADO --}}
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-7">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-7 bg-white rounded-2xl border border-[#eadde2] shadow-sm p-5 sm:p-6">
                 <div>
                     <div class="flex items-center gap-3">
-                        <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-[#5D142B] text-white shadow">
+                        <div class="flex items-center justify-center w-14 h-14 rounded-2xl bg-[#7B1E3A] text-white shadow-md">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none"
                                  viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -16,10 +16,10 @@
                         </div>
 
                         <div>
-                            <h1 class="text-2xl font-bold text-gray-800">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#5D142B]">
                                 Nueva reservación
                             </h1>
-                            <p class="text-sm text-gray-500 mt-1">
+                            <p class="text-sm text-gray-500 mt-1.5 leading-relaxed">
                                 Solicita un equipo tecnológico para una fecha y horario determinados.
                             </p>
                         </div>
@@ -28,10 +28,9 @@
 
                 
 <a href="{{ route('reservaciones_equipos.index') }}"
-   class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg
+   class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl
           bg-[#7B1E3A] text-white text-sm font-bold
-          hover:bg-[#5D142B] transition duration-200 shadow-md
-          hover:shadow-lg">
+          hover:bg-[#5D142B] transition duration-200 shadow-sm hover:shadow-md">
 
     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4"
          fill="none" viewBox="0 0 24 24"
@@ -66,13 +65,13 @@
             @endif
 
             <form action="{{ route('reservaciones_equipos.store') }}"
-                  method="POST" class="space-y-6">
+                  method="POST" class="space-y-5">
                 @csrf
 
                 {{-- 1. EQUIPO --}}
-                <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                        <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#5D142B] text-white font-bold">
+                <section class="bg-white rounded-2xl border border-[#eadde2] shadow-sm overflow-hidden">
+                    <div class="flex items-center gap-3 px-5 sm:px-7 py-5 bg-[#fcf8f9] border-b border-[#f0e5e9]">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7B1E3A] text-white font-bold shadow-sm">
                             1
                         </span>
                         <div>
@@ -81,13 +80,13 @@
                         </div>
                     </div>
 
-                    <div class="p-6">
+                    <div class="p-5 sm:p-7">
                         <label for="equipo_id" class="block text-sm font-semibold text-gray-700 mb-2">
                             Equipo solicitado <span class="text-red-500">*</span>
                         </label>
 
                         <select name="equipo_id" id="equipo_id" required
-                                class="w-full rounded-xl border-gray-300 bg-white text-sm
+                                class="w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm
                                        focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                             <option value="">Seleccionar equipo</option>
 
@@ -116,9 +115,9 @@
                 </section>
 
                 {{-- 2. SOLICITANTE --}}
-                <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                        <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#5D142B] text-white font-bold">
+                <section class="bg-white rounded-2xl border border-[#eadde2] shadow-sm overflow-hidden">
+                    <div class="flex items-center gap-3 px-5 sm:px-7 py-5 bg-[#fcf8f9] border-b border-[#f0e5e9]">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7B1E3A] text-white font-bold shadow-sm">
                             2
                         </span>
                         <div>
@@ -127,19 +126,19 @@
                         </div>
                     </div>
 
-                    <div class="p-6 space-y-5">
+                    <div class="p-5 sm:p-7 space-y-6">
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                             <label for="tipo_docente"
-                                   class="flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200
-                                          cursor-pointer hover:border-[#7B1E3A] hover:bg-red-50/30 transition">
+                                   class="flex items-center gap-4 p-5 rounded-2xl border-2 border-[#eadde2] bg-white
+                                          cursor-pointer hover:border-[#7B1E3A] hover:bg-[#fcf8f9] transition shadow-sm">
                                 <input type="radio" name="tipo_solicitante" value="docente"
                                        id="tipo_docente"
                                        class="w-5 h-5 text-[#7B1E3A] focus:ring-[#7B1E3A]">
 
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+                                    <div class="w-10 h-10 rounded-lg bg-[#f5e8ed] text-[#7B1E3A] flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
                                              viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -154,14 +153,14 @@
                             </label>
 
                             <label for="tipo_alumno"
-                                   class="flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200
-                                          cursor-pointer hover:border-[#7B1E3A] hover:bg-red-50/30 transition">
+                                   class="flex items-center gap-4 p-5 rounded-2xl border-2 border-[#eadde2] bg-white
+                                          cursor-pointer hover:border-[#7B1E3A] hover:bg-[#fcf8f9] transition shadow-sm">
                                 <input type="radio" name="tipo_solicitante" value="alumno"
                                        id="tipo_alumno"
                                        class="w-5 h-5 text-[#7B1E3A] focus:ring-[#7B1E3A]">
 
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
+                                    <div class="w-10 h-10 rounded-lg bg-[#f5e8ed] text-[#7B1E3A] flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
                                              viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                                             <path stroke-linecap="round" stroke-linejoin="round"
@@ -177,13 +176,13 @@
                         </div>
 
                         {{-- DOCENTE --}}
-                        <div id="panel_docente" class="hidden rounded-xl bg-gray-50 border border-gray-200 p-5">
+                        <div id="panel_docente" class="hidden rounded-2xl bg-[#fcf8f9] border border-[#eadde2] p-5 sm:p-6">
                             <label for="docente_id" class="block text-sm font-semibold text-gray-700 mb-2">
                                 Selecciona tu nombre
                             </label>
 
                             <select name="docente_id" id="docente_id" disabled
-                                    class="w-full rounded-xl border-gray-300 bg-white text-sm
+                                    class="w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm
                                            focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                                 <option value="">Seleccionar docente</option>
 
@@ -200,7 +199,7 @@
                         </div>
 
                         {{-- ALUMNO --}}
-                        <div id="panel_alumno" class="hidden rounded-xl bg-gray-50 border border-gray-200 p-5">
+                        <div id="panel_alumno" class="hidden rounded-2xl bg-[#fcf8f9] border border-[#eadde2] p-5 sm:p-6">
                             <label for="buscar_alumno" class="block text-sm font-semibold text-gray-700 mb-2">
                                 Busca tu nombre, apellido o matrícula
                             </label>
@@ -208,7 +207,7 @@
                             <input type="text" id="buscar_alumno" autocomplete="off"
                                    placeholder="Escribe al menos 3 letras o números..."
                                    disabled
-                                   class="w-full rounded-xl border-gray-300 bg-white text-sm
+                                   class="w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm
                                           focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
 
                             <input type="hidden" name="alumno_id" id="alumno_id" value="">
@@ -218,16 +217,16 @@
                                         overflow-y-auto bg-white shadow-sm"></div>
 
                             <div id="alumno_seleccionado"
-                                 class="hidden mt-3 rounded-xl bg-green-50 border border-green-200
+                                 class="hidden mt-3 rounded-xl bg-[#f0f8f2] border border-green-200
                                         p-3 text-green-800 text-sm"></div>
                         </div>
                     </div>
                 </section>
 
                 {{-- 3. INFORMACIÓN ACADÉMICA --}}
-                <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                        <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#5D142B] text-white font-bold">
+                <section class="bg-white rounded-2xl border border-[#eadde2] shadow-sm overflow-hidden">
+                    <div class="flex items-center gap-3 px-5 sm:px-7 py-5 bg-[#fcf8f9] border-b border-[#f0e5e9]">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7B1E3A] text-white font-bold shadow-sm">
                             3
                         </span>
                         <div>
@@ -236,14 +235,14 @@
                         </div>
                     </div>
 
-                    <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="p-5 sm:p-7 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                         <div>
                             <label for="semestre" class="block text-sm font-semibold text-gray-700 mb-2">
                                 Semestre
                             </label>
 
                             <select name="semestre" id="semestre" disabled
-                                    class="w-full rounded-xl border-gray-300 bg-white text-sm
+                                    class="w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm
                                            focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                                 <option value="">Primero selecciona al solicitante</option>
 
@@ -259,7 +258,7 @@
                             </label>
 
                             <select name="materia_id" id="materia_id" disabled
-                                    class="w-full rounded-xl border-gray-300 bg-white text-sm
+                                    class="w-full rounded-xl border-gray-300 bg-white text-sm shadow-sm
                                            focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                                 <option value="">Primero selecciona el semestre</option>
                             </select>
@@ -268,9 +267,9 @@
                 </section>
 
                 {{-- 4. FECHA Y HORARIO --}}
-                <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                        <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#5D142B] text-white font-bold">
+                <section class="bg-white rounded-2xl border border-[#eadde2] shadow-sm overflow-hidden">
+                    <div class="flex items-center gap-3 px-5 sm:px-7 py-5 bg-[#fcf8f9] border-b border-[#f0e5e9]">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7B1E3A] text-white font-bold shadow-sm">
                             4
                         </span>
                         <div>
@@ -279,7 +278,7 @@
                         </div>
                     </div>
 
-                    <div class="p-6">
+                    <div class="p-5 sm:p-7">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
 
                             <div>
@@ -289,7 +288,7 @@
                                 <input type="date" name="fecha_inicio" id="fecha_inicio"
                                        min="{{ date('Y-m-d') }}"
                                        value="{{ old('fecha_inicio') }}" required
-                                       class="w-full rounded-xl border-gray-300 text-sm
+                                       class="w-full rounded-xl border-gray-300 text-sm shadow-sm
                                               focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                             </div>
 
@@ -299,7 +298,7 @@
                                 </label>
                                 <input type="time" name="hora_inicio" id="hora_inicio"
                                        value="{{ old('hora_inicio') }}" required
-                                       class="w-full rounded-xl border-gray-300 text-sm
+                                       class="w-full rounded-xl border-gray-300 text-sm shadow-sm
                                               focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                             </div>
 
@@ -310,7 +309,7 @@
                                 <input type="date" name="fecha_fin" id="fecha_fin"
                                        min="{{ date('Y-m-d') }}"
                                        value="{{ old('fecha_fin') }}" required
-                                       class="w-full rounded-xl border-gray-300 text-sm
+                                       class="w-full rounded-xl border-gray-300 text-sm shadow-sm
                                               focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                             </div>
 
@@ -320,19 +319,19 @@
                                 </label>
                                 <input type="time" name="hora_fin" id="hora_fin"
                                        value="{{ old('hora_fin') }}" required
-                                       class="w-full rounded-xl border-gray-300 text-sm
+                                       class="w-full rounded-xl border-gray-300 text-sm shadow-sm
                                               focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">
                             </div>
                         </div>
 
-                        <div class="mt-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0 text-amber-600"
+                        <div class="mt-6 flex gap-3 rounded-xl border border-[#eadde2] bg-[#fcf8f9] p-4 sm:p-5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 flex-shrink-0 text-[#7B1E3A]"
                                  fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                       d="M12 9v4m0 4h.01M10.3 3.86L1.82 18a2 2 0 001.7 2.58h16.96a2 2 0 001.7-2.58L13.7 3.86a2 2 0 00-3.4 0z" />
                             </svg>
 
-                            <p class="text-sm text-amber-800">
+                            <p class="text-sm text-[#5D142B] leading-relaxed">
                                 <strong>Importante:</strong> La solicitud quedará pendiente hasta que el responsable del módulo de préstamos la autorice. El equipo se entregará después de la aprobación y el registro de salida.
                             </p>
                         </div>
@@ -340,9 +339,9 @@
                 </section>
 
                 {{-- 5. OBSERVACIONES --}}
-                <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-100">
-                        <span class="flex items-center justify-center w-9 h-9 rounded-lg bg-[#5D142B] text-white font-bold">
+                <section class="bg-white rounded-2xl border border-[#eadde2] shadow-sm overflow-hidden">
+                    <div class="flex items-center gap-3 px-5 sm:px-7 py-5 bg-[#fcf8f9] border-b border-[#f0e5e9]">
+                        <span class="flex items-center justify-center w-10 h-10 rounded-xl bg-[#7B1E3A] text-white font-bold shadow-sm">
                             5
                         </span>
                         <div>
@@ -351,24 +350,24 @@
                         </div>
                     </div>
 
-                    <div class="p-6">
+                    <div class="p-5 sm:p-7">
                         <label for="observaciones" class="block text-sm font-semibold text-gray-700 mb-2">
                             Comentarios adicionales
                         </label>
 
                         <textarea name="observaciones" id="observaciones" rows="4" maxlength="2000"
                                   placeholder="Escribe el motivo o los detalles de la reservación..."
-                                  class="w-full rounded-xl border-gray-300 text-sm resize-y
+                                  class="w-full rounded-xl border-gray-300 text-sm resize-y shadow-sm
                                          focus:border-[#7B1E3A] focus:ring-[#7B1E3A]">{{ old('observaciones') }}</textarea>
                     </div>
                 </section>
 
                 {{-- BOTONES --}}
-                <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pb-8">
+                <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 p-5 sm:p-6 bg-white rounded-2xl border border-[#eadde2] shadow-sm mb-8">
                     <a href="{{ route('reservaciones_equipos.index') }}"
                        class="inline-flex items-center justify-center px-6 py-3 rounded-xl
                               border border-gray-300 bg-white text-gray-700 font-semibold text-sm
-                              hover:bg-gray-50 transition">
+                              hover:bg-gray-50 transition rounded-xl">
                         Cancelar
                     </a>
 
@@ -376,7 +375,7 @@
                             @if($equipos->isEmpty()) disabled @endif
                             class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl
                                    bg-[#7B1E3A] hover:bg-[#5D142B] text-white font-bold text-sm
-                                   shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                   shadow-sm transition rounded-xl disabled:opacity-50 disabled:cursor-not-allowed">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none"
                              viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round"

@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Docente;
 use App\Imports\DocentesImport;
 use App\Exports\DocentesExport;
+use App\Exports\DocentesPlantillaExport;
 use Illuminate\Http\Request;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\DocentesPlantillaExport;
 
 class DocenteController extends Controller
 {
@@ -28,7 +29,7 @@ class DocenteController extends Controller
                         ->orWhere('apellidos', 'like', "%{$buscar}%")
                         ->orWhere('email', 'like', "%{$buscar}%")
                         ->orWhere('telefono', 'like', "%{$buscar}%")
-                        ->orWhere('especialidad', 'like', "%{$buscar}%");
+                        ->orWhere('grado_academico', 'like', "%{$buscar}%");
                 });
             })
             ->orderBy('apellidos')
@@ -53,13 +54,51 @@ class DocenteController extends Controller
     public function store(Request $request)
     {
         $datos = $request->validate([
-            'numero_empleado' => 'required|string|max:20|unique:docentes,numero_empleado',
-            'nombres' => 'required|string|max:100',
-            'apellidos' => 'required|string|max:150',
-            'email' => 'required|email|max:150|unique:docentes,email',
-            'telefono' => 'nullable|string|max:20',
-            'especialidad' => 'nullable|string|max:100',
+            'numero_empleado' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('docentes', 'numero_empleado'),
+            ],
+
+            'nombres' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'apellidos' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+
+            'email' => [
+                'nullable',
+                'email',
+                'max:150',
+                Rule::unique('docentes', 'email'),
+            ],
+
+            'telefono' => [
+                'nullable',
+                'string',
+                'max:20',
+            ],
+
+            'grado_academico' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ]);
+
+        // Evitar guardar cadenas vacías en campos opcionales.
+        $datos['numero_empleado'] = $datos['numero_empleado'] ?: null;
+        $datos['email'] = $datos['email'] ?: null;
+
+        // Si todavía no se conoce su grado académico.
+        $datos['grado_academico'] = $datos['grado_academico'] ?: 'Por confirmar';
 
         Docente::create($datos);
 
@@ -69,9 +108,9 @@ class DocenteController extends Controller
     }
 
     /**
-     * Mostrar información de un docente y sus asignaciones académicas.
+     * Mostrar información de un docente.
      */
-    public function show(string $id)
+    public function show($id)
     {
         $docente = Docente::with([
             'asignacionesMaterias.materia',
@@ -100,13 +139,51 @@ class DocenteController extends Controller
         $docente = Docente::findOrFail($id);
 
         $datos = $request->validate([
-            'numero_empleado' => 'required|string|max:20|unique:docentes,numero_empleado,' . $docente->id,
-            'nombres' => 'required|string|max:100',
-            'apellidos' => 'required|string|max:150',
-            'email' => 'required|email|max:150|unique:docentes,email,' . $docente->id,
-            'telefono' => 'nullable|string|max:20',
-            'especialidad' => 'nullable|string|max:100',
+            'numero_empleado' => [
+                'nullable',
+                'string',
+                'max:20',
+                Rule::unique('docentes', 'numero_empleado')
+                    ->ignore($docente->id),
+            ],
+
+            'nombres' => [
+                'required',
+                'string',
+                'max:100',
+            ],
+
+            'apellidos' => [
+                'required',
+                'string',
+                'max:150',
+            ],
+
+            'email' => [
+                'nullable',
+                'email',
+                'max:150',
+                Rule::unique('docentes', 'email')
+                    ->ignore($docente->id),
+            ],
+
+            'telefono' => [
+                'nullable',
+                'string',
+                'max:20',
+            ],
+
+            'grado_academico' => [
+                'nullable',
+                'string',
+                'max:100',
+            ],
         ]);
+
+        $datos['numero_empleado'] = $datos['numero_empleado'] ?: null;
+        $datos['email'] = $datos['email'] ?: null;
+
+        $datos['grado_academico'] = $datos['grado_academico'] ?: 'Por confirmar';
 
         $docente->update($datos);
 
@@ -116,7 +193,7 @@ class DocenteController extends Controller
     }
 
     /**
-     * Exportar docentes a un archivo Excel.
+     * Exportar docentes a Excel.
      */
     public function exportar()
     {
@@ -127,7 +204,7 @@ class DocenteController extends Controller
     }
 
     /**
-     * Descargar una plantilla Excel vacía para registrar docentes.
+     * Descargar plantilla Excel.
      */
     public function descargarPlantilla()
     {
@@ -138,7 +215,7 @@ class DocenteController extends Controller
     }
 
     /**
-     * Importar docentes desde un archivo Excel.
+     * Importar docentes desde Excel.
      */
     public function importar(Request $request)
     {
@@ -196,7 +273,6 @@ class DocenteController extends Controller
     {
         $docente = Docente::findOrFail($id);
 
-        // Comprobar si tiene asignaciones académicas.
         if ($docente->asignacionesMaterias()->exists()) {
             return redirect()
                 ->route('docentes.index')
@@ -208,9 +284,8 @@ class DocenteController extends Controller
 
         try {
             $docente->delete();
+
         } catch (QueryException $e) {
-            // La base de datos puede impedir la eliminación
-            // si existen otros registros relacionados.
             Log::warning('No se pudo eliminar un docente.', [
                 'docente_id' => $docente->id,
                 'error' => $e->getMessage(),

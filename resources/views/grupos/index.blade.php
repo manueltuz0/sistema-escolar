@@ -1,3 +1,4 @@
+
 <x-app-layout>
     <style>
         .grupos-page {
@@ -105,6 +106,19 @@
             font-size: 13px;
         }
 
+        .grupos-periodo-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding: 11px 14px;
+            border: 1px solid #eadde1;
+            border-radius: 8px;
+            background: #fff;
+            color: #5b2638;
+            font-size: 13px;
+        }
+
         .grupos-resumen {
             display: flex;
             gap: 10px;
@@ -125,9 +139,11 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
             gap: 14px;
+            align-items: start;
         }
 
         .grupo-card {
+            min-width: 0;
             overflow: hidden;
             border: 1px solid #eadde1;
             border-radius: 12px;
@@ -167,6 +183,7 @@
         .grupo-dato {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             gap: 12px;
             padding: 7px 0;
             border-bottom: 1px solid #f1e8eb;
@@ -269,6 +286,8 @@
     </style>
 
     <div class="grupos-page">
+
+        {{-- ENCABEZADO --}}
         <div class="grupos-header">
             <div>
                 <h1 class="grupos-titulo">Gestión de Grupos</h1>
@@ -282,6 +301,7 @@
             </a>
         </div>
 
+        {{-- MENSAJES --}}
         @if (session('success'))
             <div class="grupos-mensaje mensaje-exito">
                 {{ session('success') }}
@@ -294,26 +314,67 @@
             </div>
         @endif
 
-        <form method="GET" action="{{ route('grupos.index') }}"
+        {{-- FILTROS --}}
+        <form method="GET"
+              action="{{ route('grupos.index') }}"
               class="grupos-filtros">
+
+            {{-- PERIODO ESCOLAR --}}
+            <div class="grupo-campo" style="min-width: 220px;">
+                <label for="ciclo_escolar_id">
+                    Periodo escolar
+                </label>
+
+                <select
+                    id="ciclo_escolar_id"
+                    name="ciclo_escolar_id"
+                    onchange="this.form.submit()"
+                >
+                    @forelse ($ciclosEscolares as $ciclo)
+                        <option
+                            value="{{ $ciclo->id }}"
+                            @selected((string) $cicloId === (string) $ciclo->id)
+                        >
+                            {{ $ciclo->nombre ?? $ciclo->ciclo ?? 'Periodo '.$ciclo->id }}
+                            {{ $ciclo->activo ? '(Activo)' : '' }}
+                        </option>
+                    @empty
+                        <option value="">
+                            No hay periodos registrados
+                        </option>
+                    @endforelse
+                </select>
+            </div>
+
+            {{-- BUSCAR --}}
             <div class="grupo-campo">
-                <label for="buscar">Buscar grupo o especialidad</label>
+                <label for="buscar">
+                    Buscar grupo o especialidad
+                </label>
+
                 <input
                     id="buscar"
                     type="text"
                     name="buscar"
                     value="{{ $busqueda }}"
-                    placeholder="Ej. A, B, C o especialidad"
+                    placeholder="Ej. 1A, 2B o especialidad"
                 >
             </div>
 
+            {{-- GRADO --}}
             <div class="grupo-campo" style="max-width: 190px;">
-                <label for="grado">Filtrar por grado</label>
+                <label for="grado">
+                    Filtrar por grado
+                </label>
+
                 <select id="grado" name="grado">
                     <option value="">Todos los grados</option>
+
                     @foreach ($grados as $g)
-                        <option value="{{ $g }}"
-                            @selected((string) $grado === (string) $g)>
+                        <option
+                            value="{{ $g }}"
+                            @selected((string) $grado === (string) $g)
+                        >
                             {{ $g }}.° semestre
                         </option>
                     @endforeach
@@ -324,48 +385,98 @@
                 Buscar
             </button>
 
+            {{-- LIMPIAR FILTROS --}}
             @if ($busqueda !== '' || ($grado !== null && $grado !== ''))
-                <a href="{{ route('grupos.index') }}" class="btn-blanco">
+                <a
+                    href="{{ route('grupos.index', ['ciclo_escolar_id' => $cicloId]) }}"
+                    class="btn-blanco"
+                >
                     Limpiar filtros
                 </a>
             @endif
+
         </form>
 
+        {{-- PERIODO SELECCIONADO --}}
+        <div class="grupos-periodo-info">
+            <strong>Periodo consultado:</strong>
+
+            @php
+                $periodoSeleccionado = $ciclosEscolares->firstWhere('id', $cicloId);
+            @endphp
+
+            @if ($periodoSeleccionado)
+                <span>
+                    {{ $periodoSeleccionado->nombre
+                        ?? $periodoSeleccionado->ciclo
+                        ?? 'Periodo '.$periodoSeleccionado->id }}
+                </span>
+
+                @if ($periodoSeleccionado->activo)
+                    <span style="color: #176534; font-weight: 700;">
+                        (Activo)
+                    </span>
+                @endif
+            @else
+                <span>No hay un periodo seleccionado.</span>
+            @endif
+        </div>
+
+        {{-- RESUMEN --}}
         <div class="grupos-resumen">
             <div class="resumen-item">
                 <strong>{{ $grupos->count() }}</strong>
-                {{ $grupos->count() === 1 ? 'grupo encontrado' : 'grupos encontrados' }}
+                {{ $grupos->count() === 1
+                    ? 'grupo encontrado'
+                    : 'grupos encontrados' }}
             </div>
         </div>
 
+        {{-- TARJETAS DE GRUPOS --}}
         @if ($grupos->isNotEmpty())
+
             <div class="grupos-grid">
+
                 @foreach ($grupos as $grupo)
+
                     <article class="grupo-card">
+
+                        {{-- CABECERA DE LA TARJETA --}}
                         <div class="grupo-card-cabecera">
+
                             <div class="grupo-card-nombre">
                                 {{ $grupo->grado }}.° {{ $grupo->nombre }}
                             </div>
 
                             <span class="grupo-badge">
                                 {{ $grupo->alumnos_count }}
-                                {{ $grupo->alumnos_count === 1 ? 'alumno' : 'alumnos' }}
+                                {{ $grupo->alumnos_count === 1
+                                    ? 'alumno'
+                                    : 'alumnos' }}
                             </span>
+
                         </div>
 
+                        {{-- INFORMACIÓN DEL GRUPO --}}
                         <div class="grupo-card-cuerpo">
+
                             <div class="grupo-dato">
                                 <span>Grado</span>
-                                <strong>{{ $grupo->grado }}.° semestre</strong>
+                                <strong>
+                                    {{ $grupo->grado }}.° semestre
+                                </strong>
                             </div>
 
                             <div class="grupo-dato">
                                 <span>Especialidad</span>
-                                <strong>{{ $grupo->especialidad ?: 'No especificada' }}</strong>
+                                <strong>
+                                    {{ $grupo->especialidad ?: 'No especificada' }}
+                                </strong>
                             </div>
-
+                            {{-- CICLO ESCOLAR --}}
                             <div class="grupo-dato">
                                 <span>Ciclo escolar</span>
+
                                 <strong>
                                     @if ($grupo->cicloEscolar)
                                         {{ $grupo->cicloEscolar->nombre
@@ -376,20 +487,28 @@
                                     @endif
                                 </strong>
                             </div>
+
                         </div>
 
+                        {{-- ACCIONES --}}
                         <div class="grupo-card-acciones">
-                            <a href="{{ route('grupos.show', $grupo) }}"
-                               class="btn-blanco">
+
+                            <a
+                                href="{{ route('grupos.show', $grupo) }}"
+                                class="btn-blanco"
+                            >
                                 Ver
                             </a>
 
-                            <a href="{{ route('grupos.edit', $grupo) }}"
-                               class="btn-blanco">
+                            <a
+                                href="{{ route('grupos.edit', $grupo) }}"
+                                class="btn-blanco"
+                            >
                                 Editar
                             </a>
 
                             @if ($grupo->alumnos_count == 0)
+
                                 <form
                                     action="{{ route('grupos.destroy', $grupo) }}"
                                     method="POST"
@@ -398,26 +517,41 @@
                                     @csrf
                                     @method('DELETE')
 
-                                    <button type="submit"
-                                            class="btn-blanco btn-eliminar">
+                                    <button
+                                        type="submit"
+                                        class="btn-blanco btn-eliminar"
+                                    >
                                         Eliminar
                                     </button>
                                 </form>
+
                             @endif
+
                         </div>
+
                     </article>
+
                 @endforeach
+
             </div>
+
         @else
+
+            {{-- SIN RESULTADOS --}}
             <div class="grupos-vacio">
                 <h3>No se encontraron grupos</h3>
+
                 <p>
-                    Prueba con otro nombre o grado, o registra un grupo nuevo.
+                    No hay grupos registrados para este periodo
+                    o no coinciden con los filtros seleccionados.
                 </p>
+
                 <a href="{{ route('grupos.create') }}" class="btn-vino">
                     Crear grupo
                 </a>
             </div>
+
         @endif
+
     </div>
 </x-app-layout>

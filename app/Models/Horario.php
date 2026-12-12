@@ -13,7 +13,6 @@ class Horario extends Model
 
     protected $fillable = [
         'asignacion_materia_id',
-        'aula_id',
         'dia',
         'hora_inicio',
         'hora_fin',
@@ -24,14 +23,6 @@ class Horario extends Model
         return $this->belongsTo(
             AsignacionMateria::class,
             'asignacion_materia_id'
-        );
-    }
-
-    public function aula()
-    {
-        return $this->belongsTo(
-            Aula::class,
-            'aula_id'
         );
     }
 }

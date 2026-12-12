@@ -1,6 +1,13 @@
+
 <x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Registrar incidencia
+        </h2>
+    </x-slot>
+
     <style>
-        .citatorio-page {
+        .incidencia-page {
             --vino: #7B1E3A;
             --vino-oscuro: #5D142B;
             --texto: #33262B;
@@ -8,398 +15,833 @@
             --borde: #E7D9DE;
             color: var(--texto);
             font-size: 15px;
-            line-height: 1.55;
         }
-        .citatorio-page .contenedor { width: min(100% - 2rem, 1120px); margin: 0 auto; }
-        .citatorio-page .encabezado {
-            display:flex; align-items:center; justify-content:space-between; gap:1.25rem;
-            margin-bottom:1.5rem; padding:1.5rem 1.75rem;
-            border:1px solid var(--borde); border-radius:1.25rem;
-            background:linear-gradient(115deg,#fff 0%,#F8F1F4 100%);
-            box-shadow:0 8px 24px rgba(76,28,46,.05);
+
+        .incidencia-page .contenedor {
+            max-width: 1000px;
+            margin: 0 auto;
         }
-        .citatorio-page h1 { margin:0; font-size:clamp(1.55rem,2.5vw,2rem); line-height:1.2; font-weight:800; }
-        .citatorio-page h2 { margin:0; font-size:1.08rem; line-height:1.35; font-weight:750; }
-        .citatorio-page label { display:block; margin-bottom:.45rem; color:#4B3740; font-size:.9rem; font-weight:700; }
-        .citatorio-page input:not([type="hidden"]), .citatorio-page select, .citatorio-page textarea {
-            display:block; width:100%; min-width:0; padding:.78rem .9rem;
-            border:1px solid #D8C5CC; border-radius:.7rem; background:#fff;
-            color:var(--texto); font:inherit;
+
+        .incidencia-page .encabezado {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 22px;
         }
-        .citatorio-page input:not([type="hidden"]), .citatorio-page select { min-height:46px; }
-        .citatorio-page textarea { min-height:115px; resize:vertical; }
-        .citatorio-page input:focus, .citatorio-page select:focus, .citatorio-page textarea:focus {
-            border-color:var(--vino)!important; outline:none; box-shadow:0 0 0 3px rgba(123,30,58,.12);
+
+        .incidencia-page h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0;
         }
-        .citatorio-page .tarjeta {
-            margin-bottom:1.25rem; overflow:hidden; border:1px solid var(--borde);
-            border-radius:1.1rem; background:#fff; box-shadow:0 5px 18px rgba(76,28,46,.045);
+
+        .incidencia-page .subtitulo {
+            color: var(--suave);
+            margin-top: 5px;
         }
-        .citatorio-page .tarjeta-cabecera {
-            display:flex; align-items:center; gap:.85rem; padding:1rem 1.4rem;
-            border-bottom:1px solid #F0E5E9; background:#FCF9FA;
+
+        .incidencia-page .tarjeta {
+            background: white;
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 8px 24px rgba(76, 28, 46, .07);
         }
-        .citatorio-page .tarjeta-contenido { padding:1.4rem; }
-        .citatorio-page .grid-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.15rem 1.35rem; }
-        .citatorio-page .ancho-completo { grid-column:1/-1; }
-        .citatorio-page .resultado-alumno {
-            display:block; width:100%; padding:.9rem 1rem; border:1px solid var(--borde);
-            border-radius:.8rem; background:#fff; text-align:left;
+
+        .incidencia-page .seccion {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--vino);
+            margin: 0 0 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--borde);
         }
-        .citatorio-page .resultado-alumno:hover { background:#FBF6F8; border-color:#C9AAB5; }
-        /* Tailwind .hidden debe prevalecer sobre display:block del resultado */
-        .citatorio-page .resultado-alumno.hidden { display:none !important; }
-        .citatorio-page .botones { display:flex; justify-content:flex-end; gap:.75rem; padding:1rem 0 1.5rem; }
-        .citatorio-page .btn-principal, .citatorio-page .btn-secundario {
-            display:inline-flex; align-items:center; justify-content:center; min-height:46px;
-            padding:.75rem 1.35rem; border-radius:.75rem; font-weight:750; text-decoration:none; cursor:pointer;
+
+        .incidencia-page .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
         }
-        .citatorio-page .btn-principal { border:0; background:var(--vino); color:#fff; }
-        .citatorio-page .btn-principal:hover { background:var(--vino-oscuro); }
-        .citatorio-page .btn-secundario { border:1px solid var(--borde); background:#fff; color:#4B3740; }
-        .citatorio-page .ayuda { color:var(--suave); font-size:.84rem; }
-        .citatorio-page .seleccionado { padding:1rem; border:1px solid #C9AAB5; border-radius:.85rem; background:#F8F4F5; }
-        @media(max-width:700px) {
-            .citatorio-page .contenedor { width:min(100% - 1rem,1120px); }
-            .citatorio-page .encabezado { align-items:flex-start; flex-direction:column; padding:1.1rem; }
-            .citatorio-page .grid-form { grid-template-columns:1fr; gap:1rem; }
-            .citatorio-page .ancho-completo { grid-column:auto; }
-            .citatorio-page .tarjeta-contenido { padding:1rem; }
-            .citatorio-page .botones { flex-direction:column-reverse; }
-            .citatorio-page .botones a, .citatorio-page .botones button { width:100%; }
+
+        .incidencia-page .campo-completo {
+            grid-column: 1 / -1;
+        }
+
+        .incidencia-page label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .incidencia-page input,
+        .incidencia-page select,
+        .incidencia-page textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #D8C5CD;
+            border-radius: 9px;
+            background: #fff;
+            color: var(--texto);
+            font: inherit;
+        }
+
+        .incidencia-page textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .incidencia-page input:focus,
+        .incidencia-page select:focus,
+        .incidencia-page textarea:focus {
+            outline: none;
+            border-color: var(--vino);
+            box-shadow: 0 0 0 3px rgba(123, 30, 58, .10);
+        }
+
+        .incidencia-page .ayuda {
+            display: block;
+            color: var(--suave);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .incidencia-page .error {
+            color: #B42318;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .incidencia-page .alerta {
+            background: #FDECEC;
+            color: #9B1C1C;
+            border: 1px solid #F5C2C2;
+            padding: 13px;
+            border-radius: 9px;
+            margin-bottom: 20px;
+        }
+
+        /* BUSCADOR DE ALUMNOS */
+
+        .incidencia-page .resultados-alumnos {
+            display: none;
+            margin-top: 6px;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            background: white;
+            max-height: 230px;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,.08);
+        }
+
+        .incidencia-page .resultado-alumno {
+            display: block;
+            width: 100%;
+            padding: 12px 14px;
+            border: none;
+            border-bottom: 1px solid #F1E8EC;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .incidencia-page .resultado-alumno:hover {
+            background: #F9F0F3;
+        }
+
+        .incidencia-page .resultado-alumno strong {
+            display: block;
+            color: var(--texto);
+        }
+
+        .incidencia-page .resultado-alumno small {
+            color: var(--suave);
+        }
+
+        .incidencia-page .sin-resultados {
+            padding: 14px;
+            color: var(--suave);
+        }
+
+        /* FICHA DEL ALUMNO */
+
+        .incidencia-page .datos-alumno {
+            margin-top: 15px;
+            padding: 18px;
+            border: 1px solid var(--borde);
+            border-left: 4px solid var(--vino);
+            border-radius: 10px;
+            background: #FCF8FA;
+        }
+
+        .incidencia-page .datos-alumno-titulo {
+            color: var(--vino);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .incidencia-page .datos-alumno-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .incidencia-page .datos-alumno-grid small {
+            display: block;
+            color: var(--suave);
+            margin-bottom: 5px;
+        }
+
+        .incidencia-page .datos-alumno-grid strong {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        .incidencia-page .cambiar-alumno {
+            margin-top: 15px;
+            color: var(--vino);
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+        }
+
+        /* BOTONES */
+
+        .incidencia-page .botones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .incidencia-page .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 20px;
+            border-radius: 9px;
+            font-weight: 700;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .incidencia-page .btn-vino {
+            background: var(--vino);
+            color: white;
+        }
+
+        .incidencia-page .btn-vino:hover {
+            background: var(--vino-oscuro);
+        }
+
+        .incidencia-page .btn-cancelar {
+            background: #F3EDF0;
+            color: var(--vino);
+        }
+
+        .incidencia-page .btn-cancelar:hover {
+            background: #E9DDE2;
+        }
+
+        @media(max-width: 650px) {
+            .incidencia-page .grid,
+            .incidencia-page .datos-alumno-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .incidencia-page .tarjeta {
+                padding: 18px;
+            }
+
+            .incidencia-page .encabezado {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 
-    <div class="citatorio-page min-h-screen bg-[#F8F4F5] py-8">
+    <div class="incidencia-page py-8 px-4">
         <div class="contenedor">
+
             <div class="encabezado">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-[#7B1E3A] flex items-center justify-center text-white text-xl shadow-lg">📄</div>
-                    <div>
-                        <h1>Crear citatorio</h1>
-                        <p class="text-[#786A70] mt-1">Registra una solicitud de asistencia para el responsable del alumno.</p>
-                    </div>
+                <div>
+                    <h1>Registrar incidencia</h1>
+                    <p class="subtitulo">
+                        Registra una situación relacionada con un alumno.
+                    </p>
                 </div>
-                <a href="{{ route('incidencias.index') }}" class="btn-secundario">← Regresar a incidencias</a>
             </div>
 
-            @if ($errors->any())
-                <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5">
-                    <div class="font-bold text-red-800 mb-2">Revisa los siguientes datos:</div>
-                    <ul class="list-disc list-inside text-sm text-red-700">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+            <div class="tarjeta">
 
-            <form method="POST" action="{{ route('citatorios.store') }}" id="formCitatorio">
-                @csrf
+                @if ($errors->any())
+                    <div class="alerta">
+                        <strong>Revisa los siguientes campos:</strong>
 
-                <section class="tarjeta">
-                    <div class="tarjeta-cabecera">
-                        <div class="w-10 h-10 rounded-xl bg-[#F2E7EB] flex items-center justify-center">👤</div>
-                        <div>
-                            <h2>Alumno</h2>
-                            <p class="text-sm text-[#786A70]">Busca por nombre, apellido o matrícula.</p>
-                        </div>
+                        <ul class="list-disc pl-5 mt-2">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
                     </div>
-                    <div class="tarjeta-contenido">
-                        <label for="buscarAlumno">Buscar alumno</label>
-                        <input type="text" id="buscarAlumno" autocomplete="off" placeholder="Escribe nombre, apellido o matrícula...">
-                        <div id="resultadosAlumnos" class="mt-3 space-y-2 max-h-72 overflow-y-auto hidden">
-                            @foreach ($alumnos as $alumno)
+                @endif
+
+                <form action="{{ route('incidencias.store') }}" method="POST">
+                    @csrf
+
+                    {{-- INFORMACIÓN DEL ALUMNO --}}
+
+                    <h3 class="seccion">Información del alumno</h3>
+
+                    <div class="grid">
+
+                        <div class="campo-completo">
+
+                            <label for="buscarAlumno">
+                                Buscar alumno *
+                            </label>
+
+                            <input
+                                type="text"
+                                id="buscarAlumno"
+                                placeholder="Escribe nombre, apellido o matrícula..."
+                                autocomplete="off"
+                                value=""
+                            >
+
+                            <input
+                                type="hidden"
+                                name="alumno_id"
+                                id="alumno_id"
+                                value="{{ old('alumno_id') }}"
+                                required
+                            >
+
+                            <div
+                                id="resultadosAlumnos"
+                                class="resultados-alumnos"
+                            ></div>
+
+                            {{-- FICHA DEL ALUMNO SELECCIONADO --}}
+
+                            <div
+                                id="datosAlumno"
+                                class="datos-alumno"
+                                style="display:none;"
+                            >
+
+                                <div class="datos-alumno-titulo">
+                                    ✓ Alumno seleccionado
+                                </div>
+
+                                <div class="datos-alumno-grid">
+
+                                    <div>
+                                        <small>Nombre completo</small>
+                                        <strong id="datoNombre"></strong>
+                                    </div>
+
+                                    <div>
+                                        <small>Matrícula</small>
+                                        <strong id="datoMatricula"></strong>
+                                    </div>
+
+                                    <div>
+                                        <small>Grupo</small>
+                                        <strong id="datoGrupo"></strong>
+                                    </div>
+
+                                </div>
+
                                 <button
                                     type="button"
-                                    class="resultado-alumno"
-                                    data-id="{{ $alumno->id }}"
-                                    data-nombre="{{ $alumno->nombres }} {{ $alumno->apellidos }}"
-                                    data-matricula="{{ $alumno->matricula ?? '' }}"
-                                    data-grupo="{{ $alumno->grupo->nombre ?? 'Sin grupo' }}"
-                                    data-grado="{{ $alumno->grupo->grado ?? '' }}"
-                                    data-email="{{ $alumno->email ?? '' }}"
-                                    data-responsables="{{ $alumno->responsables->map(fn($r) => ['id' => $r->id, 'nombre' => $r->nombre, 'parentesco' => $r->parentesco, 'email' => $r->email, 'telefono' => $r->telefono])->values()->toJson() }}"
+                                    id="cambiarAlumno"
+                                    class="cambiar-alumno"
                                 >
-                                    <div class="flex items-center justify-between gap-4">
-                                        <div>
-                                            <div class="font-bold">{{ $alumno->apellidos }}, {{ $alumno->nombres }}</div>
-                                            <div class="text-sm text-[#786A70] mt-1">
-                                                Matrícula: {{ $alumno->matricula ?? 'Sin matrícula' }}
-                                                <span class="mx-2">•</span>
-                                                Semestre: {{ $alumno->grupo && $alumno->grupo->grado ? $alumno->grupo->grado . '°' : 'Sin semestre' }}
-                                                <span class="mx-2">•</span>
-                                                Grupo: {{ $alumno->grupo->nombre ?? 'Sin grupo' }}
-                                            </div>
-                                        </div>
-                                        <span class="text-[#7B1E3A]">→</span>
-                                    </div>
+                                    Cambiar alumno
                                 </button>
-                            @endforeach
-                        </div>
-                        <div id="sinResultados" class="hidden mt-4 p-4 rounded-xl bg-[#F8F4F5] border border-amber-200 text-amber-700 text-sm">
-                            No se encontró ningún alumno con esa información.
-                        </div>
 
-                        <div id="alumnoSeleccionado" class="seleccionado mt-5 hidden">
-                            <div class="flex items-start justify-between gap-4">
-                                <div>
-                                    <div class="text-xs uppercase tracking-wide text-[#7B1E3A] font-bold">Alumno seleccionado</div>
-                                    <h3 id="alumnoNombre" class="text-xl font-bold mt-1"></h3>
-                                    <div class="grid sm:grid-cols-2 gap-x-8 gap-y-1 mt-2 text-sm text-[#786A70]">
-                                        <div><strong>Matrícula:</strong> <span id="alumnoMatricula"></span></div>
-                                        <div><strong>Grupo:</strong> <span id="alumnoGrupo"></span></div>
-                                        <div><strong>Semestre/grado:</strong> <span id="alumnoGrado"></span></div>
-                                        <div><strong>Correo:</strong> <span id="alumnoEmail"></span></div>
-                                    </div>
-                                </div>
-                                <button type="button" id="cambiarAlumno" class="text-sm font-semibold text-[#7B1E3A]">Cambiar</button>
                             </div>
-                        </div>
-                        <input type="hidden" name="alumno_id" id="alumno_id" value="{{ old('alumno_id') }}">
-                    </div>
-                </section>
 
-                <section class="tarjeta">
-                    <div class="tarjeta-cabecera">
-                        <div class="w-10 h-10 rounded-xl bg-[#F2E7EB] flex items-center justify-center">👪</div>
-                        <div>
-                            <h2>Responsable</h2>
-                            <p class="text-sm text-[#786A70]">Selecciona a la madre, padre o responsable registrado del alumno.</p>
+                            <span class="ayuda">
+                                Escribe al menos dos caracteres para buscar al alumno.
+                            </span>
+
+                            @error('alumno_id')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+
                         </div>
+
                     </div>
-                    <div class="tarjeta-contenido grid-form">
-                        <div class="ancho-completo">
-                            <label for="responsable_alumno_id">Seleccionar responsable *</label>
-                            <select name="responsable_alumno_id" id="responsable_alumno_id" required disabled>
-                                <option value="">Primero selecciona un alumno</option>
+
+                    {{-- INFORMACIÓN DE LA INCIDENCIA --}}
+
+                    <h3 class="seccion">
+                        Información de la incidencia
+                    </h3>
+
+                    <div class="grid">
+
+                        <div>
+                            <label for="fecha">
+                                Fecha de la incidencia *
+                            </label>
+
+                            <input
+                                type="date"
+                                name="fecha"
+                                id="fecha"
+                                value="{{ old('fecha', date('Y-m-d')) }}"
+                                required
+                            >
+
+                            @error('fecha')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="tipo">
+                                Tipo de incidencia *
+                            </label>
+
+                            <input
+                                type="text"
+                                name="tipo"
+                                id="tipo"
+                                value="{{ old('tipo') }}"
+                                placeholder="Ej. Académica, conducta, asistencia..."
+                                maxlength="100"
+                                required
+                            >
+
+                            @error('tipo')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="prioridad">
+                                Prioridad *
+                            </label>
+
+                            <select name="prioridad" id="prioridad" required>
+                                <option value="">Selecciona la prioridad</option>
+
+                                <option value="Baja"
+                                    {{ old('prioridad') == 'Baja' ? 'selected' : '' }}>
+                                    Baja
+                                </option>
+
+                                <option value="Media"
+                                    {{ old('prioridad') == 'Media' ? 'selected' : '' }}>
+                                    Media
+                                </option>
+
+                                <option value="Alta"
+                                    {{ old('prioridad') == 'Alta' ? 'selected' : '' }}>
+                                    Alta
+                                </option>
                             </select>
-                            <p id="sinResponsables" class="ayuda mt-2 hidden">Este alumno no tiene responsables registrados. Registra primero sus datos en el apartado de responsables.</p>
-                        </div>
-                        <div>
-                            <label for="responsable_nombre">Nombre del responsable *</label>
-                            <input type="text" name="responsable_nombre" id="responsable_nombre" value="{{ old('responsable_nombre') }}" maxlength="150" required readonly>
-                        </div>
-                        <div>
-                            <label for="responsable_parentesco">Parentesco *</label>
-                            <input type="text" name="responsable_parentesco" id="responsable_parentesco" value="{{ old('responsable_parentesco') }}" maxlength="30" required readonly>
-                        </div>
-                        <div>
-                            <label for="responsable_email">Correo electrónico</label>
-                            <input type="email" name="responsable_email" id="responsable_email" value="{{ old('responsable_email') }}" maxlength="150" readonly>
-                        </div>
-                        <div>
-                            <label for="responsable_telefono">Teléfono / WhatsApp *</label>
-                            <input type="text" name="responsable_telefono" id="responsable_telefono" value="{{ old('responsable_telefono') }}" maxlength="20" required readonly>
-                        </div>
-                        <p class="ayuda ancho-completo">Al guardar el citatorio se conservará una copia de estos datos, aunque posteriormente se actualice el registro del responsable.</p>
-                    </div>
-                </section>
 
-                <section class="tarjeta">
-                    <div class="tarjeta-cabecera">
-                        <div class="w-10 h-10 rounded-xl bg-[#F2E7EB] flex items-center justify-center">📅</div>
-                        <div>
-                            <h2>Información del citatorio</h2>
-                            <p class="text-sm text-[#786A70]">Indica el motivo y cuándo debe presentarse el responsable.</p>
+                            @error('prioridad')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
                         </div>
-                    </div>
-                    <div class="tarjeta-contenido grid-form">
+
                         <div>
-                            <label for="fecha_emision">Fecha de emisión *</label>
-                            <input type="date" name="fecha_emision" id="fecha_emision" value="{{ old('fecha_emision', now()->format('Y-m-d')) }}" required>
-                        </div>
-                        <div>
-                            <label for="estado">Estado *</label>
+                            <label for="estado">
+                                Estado *
+                            </label>
+
                             <select name="estado" id="estado" required>
-                                <option value="Pendiente" @selected(old('estado', 'Pendiente') === 'Pendiente')>Pendiente</option>
-                                <option value="Atendido" @selected(old('estado') === 'Atendido')>Atendido</option>
-                                <option value="Cancelado" @selected(old('estado') === 'Cancelado')>Cancelado</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="fecha_cita">Fecha de asistencia *</label>
-                            <input type="date" name="fecha_cita" id="fecha_cita" value="{{ old('fecha_cita') }}" required>
-                        </div>
-                        <div>
-                            <label for="hora_cita">Hora de asistencia *</label>
-                            <input type="time" name="hora_cita" id="hora_cita" value="{{ old('hora_cita') }}" required>
-                        </div>
-                        <div class="ancho-completo">
-                            <label for="motivo">Motivo del citatorio *</label>
-                            <textarea name="motivo" id="motivo" rows="4" required placeholder="Explica claramente el motivo por el que se solicita la presencia del responsable...">{{ old('motivo') }}</textarea>
-                        </div>
-                        <div class="ancho-completo">
-                            <label for="observaciones">Observaciones</label>
-                            <textarea name="observaciones" id="observaciones" rows="3" placeholder="Información adicional (opcional)...">{{ old('observaciones') }}</textarea>
-                        </div>
-                    </div>
-                </section>
 
-                <div class="botones">
-                    <a href="{{ route('incidencias.index') }}" class="btn-secundario">Cancelar</a>
-                    <button type="submit" class="btn-principal">Guardar citatorio</button>
-                </div>
-            </form>
+                                <option value="Pendiente"
+                                    {{ old('estado', 'Pendiente') == 'Pendiente' ? 'selected' : '' }}>
+                                    Pendiente
+                                </option>
+
+                                <option value="En seguimiento"
+                                    {{ old('estado') == 'En seguimiento' ? 'selected' : '' }}>
+                                    En seguimiento
+                                </option>
+
+                                <option value="Atendida"
+                                    {{ old('estado') == 'Atendida' ? 'selected' : '' }}>
+                                    Atendida
+                                </option>
+
+                                <option value="Concluida"
+                                    {{ old('estado') == 'Concluida' ? 'selected' : '' }}>
+                                    Concluida
+                                </option>
+
+                            </select>
+
+                            @error('estado')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="campo-completo">
+
+                            <label for="lugar">
+                                Lugar donde ocurrió
+                            </label>
+
+                            <input
+                                type="text"
+                                name="lugar"
+                                id="lugar"
+                                value="{{ old('lugar') }}"
+                                placeholder="Ej. Salón de clases, patio, laboratorio..."
+                                maxlength="150"
+                            >
+
+                            @error('lugar')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+
+                        <div class="campo-completo">
+
+                            <label for="descripcion">
+                                Descripción de la incidencia *
+                            </label>
+
+                            <textarea
+                                name="descripcion"
+                                id="descripcion"
+                                placeholder="Describe detalladamente lo ocurrido..."
+                                required
+                            >{{ old('descripcion') }}</textarea>
+
+                            @error('descripcion')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+
+                    </div>
+
+                    {{-- SEGUIMIENTO Y OBSERVACIONES --}}
+
+                    <h3 class="seccion">
+                        Seguimiento y observaciones
+                    </h3>
+
+                    <div class="grid">
+
+                        <div class="campo-completo">
+
+                            <label for="acciones_realizadas">
+                                Acciones realizadas
+                            </label>
+
+                            <textarea
+                                name="acciones_realizadas"
+                                id="acciones_realizadas"
+                                placeholder="Describe las acciones tomadas para atender la incidencia..."
+                            >{{ old('acciones_realizadas') }}</textarea>
+
+                            @error('acciones_realizadas')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+
+                        <div class="campo-completo">
+
+                            <label for="observaciones">
+                                Observaciones adicionales
+                            </label>
+
+                            <textarea
+                                name="observaciones"
+                                id="observaciones"
+                                placeholder="Agrega información adicional si es necesario..."
+                            >{{ old('observaciones') }}</textarea>
+
+                            @error('observaciones')
+                                <div class="error">{{ $message }}</div>
+                            @enderror
+
+                        </div>
+
+                    </div>
+
+                    {{-- BOTONES --}}
+
+                    <div class="botones">
+
+                        <a
+                            href="{{ route('incidencias.index') }}"
+                            class="btn btn-cancelar"
+                        >
+                            Cancelar
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="btn btn-vino"
+                        >
+                            Guardar incidencia
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
         </div>
     </div>
 
+    {{-- BUSCADOR DE ALUMNOS --}}
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
             const buscador = document.getElementById('buscarAlumno');
             const resultados = document.getElementById('resultadosAlumnos');
-            const sinResultados = document.getElementById('sinResultados');
             const alumnoId = document.getElementById('alumno_id');
-            const alumnoSeleccionado = document.getElementById('alumnoSeleccionado');
-            const selectResponsable = document.getElementById('responsable_alumno_id');
-            const sinResponsables = document.getElementById('sinResponsables');
-            const botones = document.querySelectorAll('.resultado-alumno');
+            const datosAlumno = document.getElementById('datosAlumno');
 
-            const camposResponsable = {
-                nombre: document.getElementById('responsable_nombre'),
-                parentesco: document.getElementById('responsable_parentesco'),
-                email: document.getElementById('responsable_email'),
-                telefono: document.getElementById('responsable_telefono')
-            };
+            /*
+            |--------------------------------------------------------------------------
+            | DATOS DE LOS ALUMNOS
+            |--------------------------------------------------------------------------
+            */
 
-            // Quita acentos y normaliza espacios para que la búsqueda sea flexible.
-            function normalizarTexto(texto) {
-                return (texto || '')
-                    .toString()
+            @php
+    $alumnosParaBuscador = $alumnos->map(function ($alumno) {
+        return [
+            'id' => $alumno->id,
+            'nombres' => $alumno->nombres,
+            'apellidos' => $alumno->apellidos,
+            'matricula' => $alumno->idmatricula,
+            'grupo' => $alumno->grupo?->nombre ?? 'Sin grupo',
+        ];
+    })->values();
+@endphp
+
+const alumnos = @json($alumnosParaBuscador);
+
+            /*
+            |--------------------------------------------------------------------------
+            | NORMALIZAR TEXTO
+            |--------------------------------------------------------------------------
+            | Permite buscar sin importar mayúsculas o acentos.
+            |--------------------------------------------------------------------------
+            */
+
+            function normalizar(texto) {
+                return String(texto ?? '')
                     .normalize('NFD')
                     .replace(/[\u0300-\u036f]/g, '')
                     .toLowerCase()
-                    .trim()
-                    .replace(/\s+/g, ' ');
+                    .trim();
             }
 
-            function limpiarResponsable() {
-                selectResponsable.innerHTML = '<option value="">Selecciona un responsable</option>';
-                selectResponsable.disabled = true;
-                Object.values(camposResponsable).forEach(campo => {
-                    campo.value = '';
-                    campo.readOnly = true;
-                });
-                sinResponsables.classList.add('hidden');
+            /*
+            |--------------------------------------------------------------------------
+            | MOSTRAR ALUMNO SELECCIONADO
+            |--------------------------------------------------------------------------
+            */
+
+            function mostrarAlumno(alumno) {
+
+                alumnoId.value = alumno.id;
+
+                document.getElementById('datoNombre').textContent =
+                    alumno.nombres + ' ' + alumno.apellidos;
+
+                document.getElementById('datoMatricula').textContent =
+                    alumno.matricula || 'No registrada';
+
+                document.getElementById('datoGrupo').textContent =
+                    alumno.grupo;
+
+                datosAlumno.style.display = 'block';
+
+                buscador.style.display = 'none';
+
+                resultados.style.display = 'none';
+                resultados.innerHTML = '';
             }
 
-            function cargarResponsables(responsables) {
-                limpiarResponsable();
+            /*
+            |--------------------------------------------------------------------------
+            | LIMPIAR SELECCIÓN
+            |--------------------------------------------------------------------------
+            */
 
-                if (!responsables.length) {
-                    sinResponsables.classList.remove('hidden');
-                    return;
-                }
+            function limpiarSeleccion() {
 
-                selectResponsable.disabled = false;
-                responsables.forEach(responsable => {
-                    const opcion = document.createElement('option');
-                    opcion.value = responsable.id;
-                    opcion.textContent = `${responsable.nombre} (${responsable.parentesco})`;
-                    opcion.dataset.nombre = responsable.nombre || '';
-                    opcion.dataset.parentesco = responsable.parentesco || '';
-                    opcion.dataset.email = responsable.email || '';
-                    opcion.dataset.telefono = responsable.telefono || '';
-                    selectResponsable.appendChild(opcion);
-                });
+                alumnoId.value = '';
+                buscador.value = '';
+
+                buscador.style.display = 'block';
+                datosAlumno.style.display = 'none';
+                resultados.style.display = 'none';
+
+                buscador.focus();
             }
 
-            selectResponsable.addEventListener('change', function () {
-                const opcion = this.options[this.selectedIndex];
-
-                camposResponsable.nombre.value = opcion.dataset.nombre || '';
-                camposResponsable.parentesco.value = opcion.dataset.parentesco || '';
-                camposResponsable.email.value = opcion.dataset.email || '';
-                camposResponsable.telefono.value = opcion.dataset.telefono || '';
-            });
+            /*
+            |--------------------------------------------------------------------------
+            | BUSCAR ALUMNOS
+            |--------------------------------------------------------------------------
+            */
 
             buscador.addEventListener('input', function () {
-                const texto = normalizarTexto(this.value);
-                const palabras = texto.split(' ').filter(Boolean);
-                const LIMITE_RESULTADOS = 8;
-                let encontrados = 0;
-                let visibles = 0;
 
-                if (!texto) {
-                    botones.forEach(boton => boton.classList.add('hidden'));
-                    resultados.classList.add('hidden');
-                    sinResultados.classList.add('hidden');
-                    return;
-                }
+                const texto = normalizar(this.value);
 
-                botones.forEach(boton => {
-                    const nombre = normalizarTexto(boton.dataset.nombre);
-                    const matricula = normalizarTexto(boton.dataset.matricula);
-                    const grupo = normalizarTexto(boton.dataset.grupo);
-                    const contenido = `${nombre} ${matricula} ${grupo}`;
-                    // Todas las palabras escritas deben coincidir, sin importar el orden.
-                    const coincide = palabras.every(palabra => contenido.includes(palabra));
-
-                    if (coincide) {
-                        encontrados++;
-                        const mostrar = visibles < LIMITE_RESULTADOS;
-                        boton.classList.toggle('hidden', !mostrar);
-                        if (mostrar) visibles++;
-                    } else {
-                        boton.classList.add('hidden');
-                    }
-                });
-
-                resultados.classList.toggle('hidden', visibles === 0);
-                sinResultados.classList.toggle('hidden', encontrados !== 0);
-                if (encontrados > LIMITE_RESULTADOS) {
-                    sinResultados.textContent = `Se encontraron ${encontrados} coincidencias. Refina la búsqueda para ver resultados más precisos.`;
-                } else {
-                    sinResultados.textContent = 'No se encontró ningún alumno con esa información.';
-                }
-            });
-
-            botones.forEach(boton => {
-                boton.addEventListener('click', function () {
-                    alumnoId.value = this.dataset.id;
-                    document.getElementById('alumnoNombre').textContent = this.dataset.nombre;
-                    document.getElementById('alumnoMatricula').textContent = this.dataset.matricula || 'Sin matrícula';
-                    document.getElementById('alumnoGrupo').textContent = this.dataset.grupo || 'Sin grupo';
-                    document.getElementById('alumnoGrado').textContent = this.dataset.grado ? `${this.dataset.grado}.º semestre` : 'No disponible';
-                    document.getElementById('alumnoEmail').textContent = this.dataset.email || 'Sin correo registrado';
-
-                    let responsables = [];
-                    try {
-                        responsables = JSON.parse(this.dataset.responsables || '[]');
-                    } catch (error) {
-                        console.error('No se pudieron cargar los responsables del alumno.', error);
-                    }
-                    cargarResponsables(responsables);
-
-                    alumnoSeleccionado.classList.remove('hidden');
-                    resultados.classList.add('hidden');
-                    sinResultados.classList.add('hidden');
-                    buscador.value = '';
-                });
-            });
-
-            document.getElementById('cambiarAlumno')?.addEventListener('click', function () {
+                // Si modifica la búsqueda, quitar la selección anterior.
                 alumnoId.value = '';
-                alumnoSeleccionado.classList.add('hidden');
-                limpiarResponsable();
-                buscador.value = '';
-                buscador.focus();
-            });
+                datosAlumno.style.display = 'none';
+                resultados.innerHTML = '';
 
-            document.getElementById('formCitatorio').addEventListener('submit', function (event) {
-                if (!alumnoId.value) {
-                    event.preventDefault();
-                    alert('Debes seleccionar un alumno antes de guardar el citatorio.');
-                    buscador.focus();
+                if (texto.length < 2) {
+                    resultados.style.display = 'none';
                     return;
                 }
 
-                if (!selectResponsable.value) {
-                    event.preventDefault();
-                    alert('Debes seleccionar un responsable registrado del alumno.');
-                    selectResponsable.focus();
+                const palabras = texto.split(/\s+/);
+
+                const coincidencias = alumnos.filter(function (alumno) {
+
+                    const nombreCompleto = normalizar(
+                        alumno.nombres + ' ' + alumno.apellidos
+                    );
+
+                    const matricula = normalizar(alumno.matricula);
+                    const grupo = normalizar(alumno.grupo);
+
+                    const iniciales = (
+                        alumno.nombres + ' ' + alumno.apellidos
+                    )
+                        .split(/\s+/)
+                        .map(palabra => palabra.charAt(0))
+                        .join('')
+                        .toLowerCase();
+
+                    const textoAlumno =
+                        nombreCompleto + ' ' +
+                        matricula + ' ' +
+                        grupo + ' ' +
+                        iniciales;
+
+                    return palabras.every(function (palabra) {
+                        return textoAlumno.includes(palabra);
+                    });
+
+                }).slice(0, 15);
+
+                resultados.style.display = 'block';
+
+                if (coincidencias.length === 0) {
+
+                    const mensaje = document.createElement('div');
+                    mensaje.className = 'sin-resultados';
+                    mensaje.textContent = 'No se encontraron alumnos.';
+
+                    resultados.appendChild(mensaje);
+
+                    return;
                 }
+
+                /*
+                |--------------------------------------------------------------------------
+                | MOSTRAR RESULTADOS
+                |--------------------------------------------------------------------------
+                */
+
+                coincidencias.forEach(function (alumno) {
+
+                    const boton = document.createElement('button');
+
+                    boton.type = 'button';
+                    boton.className = 'resultado-alumno';
+
+                    const nombre = document.createElement('strong');
+
+                    nombre.textContent =
+                        alumno.apellidos + ', ' + alumno.nombres;
+
+                    const detalle = document.createElement('small');
+
+                    detalle.textContent =
+                        'Matrícula: ' +
+                        (alumno.matricula || 'Sin matrícula') +
+                        ' · Grupo: ' + alumno.grupo;
+
+                    boton.appendChild(nombre);
+                    boton.appendChild(detalle);
+
+                    boton.addEventListener('click', function () {
+                        mostrarAlumno(alumno);
+                    });
+
+                    resultados.appendChild(boton);
+
+                });
+
             });
+
+            /*
+            |--------------------------------------------------------------------------
+            | CAMBIAR ALUMNO
+            |--------------------------------------------------------------------------
+            */
+
+            document.getElementById('cambiarAlumno')
+                .addEventListener('click', limpiarSeleccion);
+
+            /*
+            |--------------------------------------------------------------------------
+            | CERRAR RESULTADOS AL HACER CLIC FUERA
+            |--------------------------------------------------------------------------
+            */
+
+            document.addEventListener('click', function (e) {
+
+                if (
+                    !buscador.contains(e.target) &&
+                    !resultados.contains(e.target)
+                ) {
+                    resultados.style.display = 'none';
+                }
+
+            });
+
+            /*
+            |--------------------------------------------------------------------------
+            | RECUPERAR ALUMNO SI EXISTE UN ERROR DE VALIDACIÓN
+            |--------------------------------------------------------------------------
+            */
+
+            const alumnoAnterior = @json(old('alumno_id'));
+
+            if (alumnoAnterior) {
+
+                const encontrado = alumnos.find(function (alumno) {
+                    return String(alumno.id) === String(alumnoAnterior);
+                });
+
+                if (encontrado) {
+                    mostrarAlumno(encontrado);
+                }
+            }
+
         });
     </script>
+
 </x-app-layout>

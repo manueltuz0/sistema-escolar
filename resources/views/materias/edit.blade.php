@@ -1,253 +1,244 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Editar Materia</title>
-
+<x-app-layout>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
+        .materia-container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 30px 20px;
         }
 
-        .contenedor {
-            max-width: 650px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        .materia-card {
+            background: #FFFFFF;
+            border: 1px solid #E7D9DE;
+            border-top: 5px solid #7B1E3A;
+            border-radius: 12px;
+            padding: 28px;
+            box-shadow: 0 4px 15px rgba(65, 18, 36, .05);
         }
 
-        h1 {
-            color: #333;
+        .materia-card h1 {
+            color: #7B1E3A;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 8px;
+        }
+
+        .descripcion-pagina {
+            color: #786A70;
+            font-size: 13px;
             margin-bottom: 25px;
         }
 
-        label {
-            display: block;
-            margin-top: 15px;
-            margin-bottom: 5px;
-            font-weight: bold;
+        .campo {
+            margin-bottom: 18px;
         }
 
-        input,
-        textarea,
-        select {
+        .campo label {
+            display: block;
+            color: #33262B;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo textarea,
+        .campo select {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
+            padding: 11px 12px;
+            border: 1px solid #D8C8CE;
+            border-radius: 7px;
+            background: #FFFFFF;
+            color: #33262B;
+            font-size: 13px;
             box-sizing: border-box;
         }
 
-        textarea {
+        .campo input:focus,
+        .campo textarea:focus,
+        .campo select:focus {
+            outline: 2px solid #E8C8D3;
+            border-color: #7B1E3A;
+        }
+
+        .campo input[readonly] {
+            background: #F5F0F2;
+            color: #786A70;
+            cursor: not-allowed;
+        }
+
+        .campo textarea {
+            min-height: 95px;
             resize: vertical;
-            min-height: 100px;
         }
 
-        .campo-checkbox {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 20px;
+        .ayuda {
+            display: block;
+            color: #786A70;
+            font-size: 11px;
+            margin-top: 5px;
         }
 
-        .campo-checkbox input {
-            width: auto;
+        .errores {
+            background: #FCEBEC;
+            border: 1px solid #E9B8C1;
+            color: #842029;
+            border-radius: 7px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            font-size: 13px;
         }
 
         .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-top: 25px;
         }
 
         .boton {
-            display: inline-block;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 18px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 700;
             text-decoration: none;
             cursor: pointer;
-            font-size: 14px;
+            border: 1px solid #7B1E3A;
         }
 
         .actualizar {
-            background-color: #2563eb;
-            color: white;
+            background: #7B1E3A;
+            color: #FFFFFF;
+        }
+
+        .actualizar:hover {
+            background: #5D142B;
         }
 
         .cancelar {
-            background-color: #6c757d;
-            color: white;
-            margin-left: 8px;
+            background: #FFFFFF;
+            color: #7B1E3A;
         }
 
-        .errores {
-            background-color: #f8d7da;
-            color: #842029;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 15px;
+        .cancelar:hover {
+            background: #F8F4F5;
         }
 
-        .errores ul {
-            margin: 0;
-            padding-left: 20px;
+        @media(max-width: 600px) {
+            .materia-container {
+                padding: 18px 12px;
+            }
+
+            .materia-card {
+                padding: 20px 16px;
+            }
+
+            .boton {
+                width: 100%;
+                box-sizing: border-box;
+            }
         }
     </style>
-</head>
 
-<body>
+    <div class="materia-container">
+        <div class="materia-card">
 
-<div class="contenedor">
+            <h1>Editar materia</h1>
 
-    <h1>Editar Materia</h1>
+            <p class="descripcion-pagina">
+                Modifica la información de la materia registrada.
+            </p>
 
-    @if($errors->any())
-        <div class="errores">
-            <ul>
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+            @if($errors->any())
+                <div class="errores">
+                    <strong>Revisa los siguientes datos:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    <form
-        action="{{ route('materias.update', $materia->id) }}"
-        method="POST">
+            <form
+                action="{{ route('materias.update', $materia->id) }}"
+                method="POST">
 
-        @csrf
-        @method('PUT')
+                @csrf
+                @method('PUT')
 
+                <div class="campo">
+                    <label for="clave">Clave de la materia</label>
 
-        {{-- CLAVE --}}
-        <label for="clave">
-            Clave de la materia:
-        </label>
+                    <input
+                        type="text"
+                        id="clave"
+                        value="{{ $materia->clave }}"
+                        readonly>
 
-        <input
-            type="text"
-            name="clave"
-            id="clave"
-            value="{{ old('clave', $materia->clave) }}"
-            placeholder="Ejemplo: MAT001"
-            required
-            maxlength="50">
+                    <small class="ayuda">
+                        Clave interna generada automáticamente. No se puede modificar.
+                    </small>
+                </div>
 
+                <div class="campo">
+                    <label for="nombre">Nombre de la materia</label>
 
-        {{-- NOMBRE --}}
-        <label for="nombre">
-            Nombre de la materia:
-        </label>
+                    <input
+                        type="text"
+                        name="nombre"
+                        id="nombre"
+                        value="{{ old('nombre', $materia->nombre) }}"
+                        maxlength="100"
+                        required>
+                </div>
 
-        <input
-            type="text"
-            name="nombre"
-            id="nombre"
-            value="{{ old('nombre', $materia->nombre) }}"
-            placeholder="Ejemplo: Matemáticas"
-            required
-            maxlength="150">
+<div class="campo">
+    <label for="semestre">Semestre</label>
 
+    <select name="semestre" id="semestre">
+        <option value="">Pendiente de asignar</option>
 
-        {{-- HORAS POR SEMANA --}}
-        <label for="horas_semana">
-            Horas por semana:
-        </label>
-
-        <input
-            type="number"
-            name="horas_semana"
-            id="horas_semana"
-            value="{{ old('horas_semana', $materia->horas_semana) }}"
-            min="1"
-            max="20"
-            required>
-
-
-        {{-- DESCRIPCIÓN --}}
-        <label for="descripcion">
-            Descripción:
-        </label>
-
-        <textarea
-            name="descripcion"
-            id="descripcion"
-            placeholder="Descripción de la materia">{{ old('descripcion', $materia->descripcion) }}</textarea>
-
-
-        {{-- SEMESTRE --}}
-        <label for="semestre">
-            Semestre:
-        </label>
-
-        <select
-            name="semestre"
-            id="semestre"
-            required>
-
-            <option value="">
-                Selecciona el semestre
+        @for($i = 1; $i <= 6; $i++)
+            <option
+                value="{{ $i }}"
+                {{ old('semestre', $materia->semestre) == $i ? 'selected' : '' }}>
+                {{ $i }}° semestre
             </option>
+        @endfor
+    </select>
 
-            @for($i = 1; $i <= 6; $i++)
-
-                <option
-                    value="{{ $i }}"
-                    {{ old('semestre', $materia->semestre) == $i ? 'selected' : '' }}>
-
-                    {{ $i }}° semestre
-
-                </option>
-
-            @endfor
-
-        </select>
-
-
-        {{-- MATERIA ACTIVA --}}
-        <label class="campo-checkbox">
-
-            <input
-                type="checkbox"
-                name="activa"
-                value="1"
-                {{ old('activa', $materia->activa) ? 'checked' : '' }}>
-
-            Materia activa
-
-        </label>
-
-
-        {{-- BOTONES --}}
-        <div class="botones">
-
-            <button
-                type="submit"
-                class="boton actualizar">
-
-                Actualizar Materia
-
-            </button>
-
-            <a
-                href="{{ route('materias.index') }}"
-                class="boton cancelar">
-
-                Cancelar
-
-            </a>
-
-        </div>
-
-    </form>
-
+    <small class="ayuda">
+        Puedes asignar o cambiar el semestre cuando tengas
+        la información oficial.
+    </small>
 </div>
 
-</body>
-</html>
+                <div class="campo">
+                    <label for="descripcion">Descripción (opcional)</label>
+
+                    <textarea
+                        name="descripcion"
+                        id="descripcion"
+                        placeholder="Descripción de la materia">{{ old('descripcion', $materia->descripcion) }}</textarea>
+                </div>
+
+                <div class="botones">
+                    <button type="submit" class="boton actualizar">
+                        Actualizar materia
+                    </button>
+
+                    <a
+                        href="{{ route('materias.index') }}"
+                        class="boton cancelar">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</x-app-layout>

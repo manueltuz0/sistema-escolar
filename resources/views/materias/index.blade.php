@@ -173,6 +173,10 @@
             font-size: 12px;
             font-weight: bold;
             white-space: nowrap;
+            .semestre.pendiente {
+    background: #FFF4DF;
+    color: #8A5A00;
+}
         }
 
         .acciones {
@@ -328,8 +332,16 @@
 
                             <td>
                                 <span class="semestre">
-                                    {{ $materia->semestre }}° semestre
-                                </span>
+                                    @if($materia->semestre)
+    <span class="semestre">
+        {{ $materia->semestre }}° semestre
+    </span>
+@else
+    <span class="semestre pendiente">
+        Semestre pendiente
+    </span>
+@endif
+                              </span>
                             </td>
 
                             <td>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -14,15 +15,15 @@
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 30px 16px;
-            background-color: #f4f6f9;
-            color: #1f2937;
+            background-color: #F8F5F6;
+            color: #333;
         }
 
         .contenedor {
             max-width: 650px;
             margin: 0 auto;
             padding: 30px;
-            background-color: #ffffff;
+            background-color: #FFFFFF;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
@@ -30,7 +31,7 @@
         h1 {
             margin-top: 0;
             margin-bottom: 10px;
-            color: #111827;
+            color: #7B1E3A;
             font-size: 28px;
         }
 
@@ -69,8 +70,8 @@
 
         input:focus {
             outline: none;
-            border-color: #2563eb;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            border-color: #7B1E3A;
+            box-shadow: 0 0 0 3px rgba(123, 30, 58, 0.12);
         }
 
         input.invalido {
@@ -130,12 +131,12 @@
         }
 
         .boton-actualizar {
-            background-color: #2563eb;
+            background-color: #7B1E3A;
             color: #ffffff;
         }
 
         .boton-actualizar:hover {
-            background-color: #1d4ed8;
+            background-color: #64162E;
         }
 
         .boton-cancelar {
@@ -151,6 +152,7 @@
             margin-top: 22px;
             color: #6b7280;
             font-size: 13px;
+            line-height: 1.5;
         }
 
         @media (max-width: 480px) {
@@ -199,17 +201,12 @@
             </div>
         @endif
 
-        <form
-            action="{{ route('docentes.update', $docente->id) }}"
-            method="POST"
-        >
+        <form action="{{ route('docentes.update', $docente->id) }}" method="POST">
             @csrf
             @method('PUT')
 
             <div class="grupo-campo">
-                <label for="numero_empleado">
-                    Número de empleado <span class="requerido">*</span>
-                </label>
+                <label for="numero_empleado">Número de empleado</label>
 
                 <input
                     type="text"
@@ -218,16 +215,13 @@
                     value="{{ old('numero_empleado', $docente->numero_empleado) }}"
                     maxlength="20"
                     autocomplete="off"
-                    required
-                    aria-invalid="{{ $errors->has('numero_empleado') ? 'true' : 'false' }}"
-                    aria-describedby="error-numero_empleado"
                     class="{{ $errors->has('numero_empleado') ? 'invalido' : '' }}"
                 >
 
+                <span class="ayuda">Campo opcional. Si se proporciona, debe ser único.</span>
+
                 @error('numero_empleado')
-                    <div class="error-campo" id="error-numero_empleado">
-                        {{ $message }}
-                    </div>
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
@@ -244,15 +238,11 @@
                     maxlength="100"
                     autocomplete="given-name"
                     required
-                    aria-invalid="{{ $errors->has('nombres') ? 'true' : 'false' }}"
-                    aria-describedby="error-nombres"
                     class="{{ $errors->has('nombres') ? 'invalido' : '' }}"
                 >
 
                 @error('nombres')
-                    <div class="error-campo" id="error-nombres">
-                        {{ $message }}
-                    </div>
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
@@ -269,22 +259,16 @@
                     maxlength="150"
                     autocomplete="family-name"
                     required
-                    aria-invalid="{{ $errors->has('apellidos') ? 'true' : 'false' }}"
-                    aria-describedby="error-apellidos"
                     class="{{ $errors->has('apellidos') ? 'invalido' : '' }}"
                 >
 
                 @error('apellidos')
-                    <div class="error-campo" id="error-apellidos">
-                        {{ $message }}
-                    </div>
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="grupo-campo">
-                <label for="email">
-                    Correo electrónico <span class="requerido">*</span>
-                </label>
+                <label for="email">Correo electrónico</label>
 
                 <input
                     type="email"
@@ -293,16 +277,13 @@
                     value="{{ old('email', $docente->email) }}"
                     maxlength="150"
                     autocomplete="email"
-                    required
-                    aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
-                    aria-describedby="error-email"
                     class="{{ $errors->has('email') ? 'invalido' : '' }}"
                 >
 
+                <span class="ayuda">Campo opcional. Si se proporciona, debe ser un correo válido y único.</span>
+
                 @error('email')
-                    <div class="error-campo" id="error-email">
-                        {{ $message }}
-                    </div>
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
@@ -316,40 +297,35 @@
                     value="{{ old('telefono', $docente->telefono) }}"
                     maxlength="20"
                     autocomplete="tel"
-                    aria-invalid="{{ $errors->has('telefono') ? 'true' : 'false' }}"
-                    aria-describedby="error-telefono"
                     class="{{ $errors->has('telefono') ? 'invalido' : '' }}"
                 >
 
                 <span class="ayuda">Campo opcional.</span>
 
                 @error('telefono')
-                    <div class="error-campo" id="error-telefono">
-                        {{ $message }}
-                    </div>
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="grupo-campo">
-                <label for="especialidad">Especialidad</label>
+                <label for="grado_academico">Grado académico</label>
 
                 <input
                     type="text"
-                    id="especialidad"
-                    name="especialidad"
-                    value="{{ old('especialidad', $docente->especialidad) }}"
+                    id="grado_academico"
+                    name="grado_academico"
+                    value="{{ old('grado_academico', $docente->grado_academico ?? 'Por confirmar') }}"
                     maxlength="100"
-                    aria-invalid="{{ $errors->has('especialidad') ? 'true' : 'false' }}"
-                    aria-describedby="error-especialidad"
-                    class="{{ $errors->has('especialidad') ? 'invalido' : '' }}"
+                    placeholder="Ej. Licenciatura, Maestría, Doctorado"
+                    class="{{ $errors->has('grado_academico') ? 'invalido' : '' }}"
                 >
 
-                <span class="ayuda">Campo opcional.</span>
+                <span class="ayuda">
+                    Si todavía no se conoce, puedes escribir «Por confirmar».
+                </span>
 
-                @error('especialidad')
-                    <div class="error-campo" id="error-especialidad">
-                        {{ $message }}
-                    </div>
+                @error('grado_academico')
+                    <div class="error-campo">{{ $message }}</div>
                 @enderror
             </div>
 
@@ -366,7 +342,8 @@
         </form>
 
         <p class="nota">
-            El número de empleado y el correo electrónico deben ser únicos.
+            El número de empleado y el correo electrónico son opcionales.
+            Si se registran, no deben estar duplicados.
         </p>
 
     </main>
