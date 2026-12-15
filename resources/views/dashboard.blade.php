@@ -242,14 +242,27 @@
                     <span class="module-button">Administrar Calificaciones y Boletas</span>
                 </a>
 
-                {{-- 5. CENTROS DE CÓMPUTO --}}
-                <div class="module-card">
-                    <div class="module-number">5</div>
-                    <h3>Recuperacion Y Ordinario</h3>
-                    <span class="module-status status-development">En desarrollo</span>
-                    <p>Controlará la la recuperacion y ordinario de sgunta oprtunidades.</p>
-                    <span class="module-button disabled">Próximamente</span>
-                </div>
+               
+{{-- 5. Recuperación y Ordinario --}}
+<div class="module-card">
+    <div class="module-number">5</div>
+
+    <h3>Recuperación y Ordinario</h3>
+
+    <span class="module-status status-ready">Disponible</span>
+
+    <p>
+        Permitirá gestionar las inscripciones de alumnos,
+        las materias adeudadas y las evaluaciones de
+        Recuperación y Ordinario.
+    </p>
+
+    <a href="{{ route('recuperacion-ordinario.index') }}"
+       class="module-button">
+        Entrar al módulo
+    </a>
+</div>
+
 
                 {{-- 6. INCIDENCIAS Y CITATORIOS--}}
                 <a href="{{ route('incidencias.index') }}" class="module-card">
@@ -272,13 +285,22 @@
                 </div>
 
                 {{-- 8. USUARIOS --}}
-                <div class="module-card">
-                    <div class="module-number">8</div>
-                    <h3>Control de Usuarios por Roles</h3>
-                    <span class="module-status status-development">En desarrollo</span>
-                    <p>Administrará usuarios, roles y permisos del sistema.</p>
-                    <span class="module-button disabled">Próximamente</span>
-                </div>
+<div class="module-card">
+    <div class="module-number">8</div>
+
+    <h3>Control de Usuarios por Roles</h3>
+
+    <span class="module-status status-active">Activo</span>
+
+    <p>
+        Administra las cuentas de usuario, asigna roles,
+        consulta información y controla el acceso al sistema.
+    </p>
+
+    <a href="{{ route('usuarios.index') }}" class="module-button">
+        Administrar usuarios
+    </a>
+</div>
 
                 
 {{-- 9. EVENTOS --}}

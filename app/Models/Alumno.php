@@ -120,4 +120,12 @@ public function calificacionesFinales()
     return $this->hasMany(CalificacionFinal::class, 'alumno_id');
 }
 
+public function inscripcionesRecuperacion()
+{
+    return $this->hasMany(
+        InscripcionRecuperacion::class,
+        'alumno_id'
+    );
+}
+
 }

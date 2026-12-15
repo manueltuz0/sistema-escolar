@@ -27,6 +27,8 @@ use App\Http\Controllers\NotificacionDocenteController;
 use App\Http\Controllers\DisponibilidadDocenteController;
 use App\Http\Controllers\DistribucionCargaController;
 use App\Http\Controllers\GeneradorHorarioController;
+use App\Http\Controllers\RecuperacionOrdinarioController;
+use App\Http\Controllers\UsuarioController;
 
 // Controladores de tutorías
 use App\Http\Controllers\ActividadTutoriaController;
@@ -86,7 +88,7 @@ Route::get('/dashboard', function () {
         'asignaciones'
     ));
 
-})->middleware(['auth'])->name('dashboard');
+})->middleware(['auth', 'autorizado'])->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
@@ -94,7 +96,93 @@ Route::get('/dashboard', function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'autorizado'])->group(function () {
+
+// CONTROL DE USUARIOS POR ROLES
+Route::resource('usuarios', UsuarioController::class);
+
+Route::patch('usuarios/{id}/activar', [UsuarioController::class, 'activar'])
+    ->name('usuarios.activar');
+/*
+|--------------------------------------------------------------------------
+| RECUPERACIÓN Y ORDINARIO
+|--------------------------------------------------------------------------
+*/
+
+Route::prefix('recuperacion-ordinario')
+    ->name('recuperacion-ordinario.')
+    ->group(function () {
+
+        // Listado principal
+        Route::get('/', [RecuperacionOrdinarioController::class, 'index'])
+            ->name('index');
+
+        // Formulario de registro
+        Route::get('/crear', [RecuperacionOrdinarioController::class, 'crear'])
+            ->name('crear');
+
+        // Buscar alumnos
+        Route::get('/buscar-alumnos', [RecuperacionOrdinarioController::class, 'buscarAlumno'])
+            ->name('buscar-alumnos');
+
+        // Buscar materias del grupo del alumno
+        Route::get('/buscar-materias', [RecuperacionOrdinarioController::class, 'buscarMaterias'])
+            ->name('buscar-materias');
+
+        // Registrar inscripción
+        Route::post('/', [RecuperacionOrdinarioController::class, 'guardar'])
+            ->name('guardar');
+
+        // Editar inscripción
+        Route::get('/{inscripcion}/editar', [RecuperacionOrdinarioController::class, 'editar'])
+            ->whereNumber('inscripcion')
+            ->name('editar');
+
+        // Actualizar inscripción
+        Route::put('/{inscripcion}', [RecuperacionOrdinarioController::class, 'actualizarInscripcion'])
+            ->whereNumber('inscripcion')
+            ->name('actualizar-inscripcion');
+
+        // Eliminar inscripción
+        Route::delete('/{inscripcion}', [RecuperacionOrdinarioController::class, 'eliminarInscripcion'])
+            ->whereNumber('inscripcion')
+            ->name('eliminar-inscripcion');
+
+        // Editar materia de recuperación
+        Route::get('/materias/{materiaRecuperacion}/editar', [RecuperacionOrdinarioController::class, 'editarMateria'])
+            ->whereNumber('materiaRecuperacion')
+            ->name('editar-materia');
+
+        // Actualizar materia de recuperación
+        Route::put('/materias/{materiaRecuperacion}', [RecuperacionOrdinarioController::class, 'actualizarMateria'])
+            ->whereNumber('materiaRecuperacion')
+            ->name('actualizar-materia');
+
+        // Eliminar materia de una inscripción
+        Route::delete('/materias/{materiaRecuperacion}', [RecuperacionOrdinarioController::class, 'eliminarMateria'])
+            ->whereNumber('materiaRecuperacion')
+            ->name('eliminar-materia');
+
+        // Registrar calificaciones de Recuperación y Ordinario
+        Route::patch('/materias/{materiaRecuperacion}/calificacion', [RecuperacionOrdinarioController::class, 'actualizarCalificacion'])
+            ->whereNumber('materiaRecuperacion')
+            ->name('actualizar-calificacion');
+
+        // Consultar inscripción (siempre al final)
+        Route::get('/{inscripcion}', [RecuperacionOrdinarioController::class, 'mostrar'])
+            ->whereNumber('inscripcion')
+            ->name('mostrar');
+
+            Route::get('/historial', [RecuperacionOrdinarioController::class, 'historial'])
+    ->name('historial');
+
+Route::get('/historial/{inscripcion}', [RecuperacionOrdinarioController::class, 'historialDetalle'])
+    ->whereNumber('inscripcion')
+    ->name('historial-detalle');
+
+    });
+
+
    
     /*
     |--------------------------------------------------------------------------
@@ -551,7 +639,9 @@ Route::get(
 |--------------------------------------------------------------------------
 */
 
-Route::resource('horarios', HorarioController::class);
+Route::middleware(['auth', 'autorizado'])->group(function () {
+    Route::resource('horarios', HorarioController::class);
+});
 
 /* AUTENTICACIÓN */
 require __DIR__ . '/auth.php';

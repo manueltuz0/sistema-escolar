@@ -48,4 +48,12 @@ class Materia extends Model
             'materia_id'
         );
     }
+
+    public function materiasRecuperacion()
+{
+    return $this->hasMany(
+        MateriaRecuperacion::class,
+        'materia_id'
+    );
+}
 }

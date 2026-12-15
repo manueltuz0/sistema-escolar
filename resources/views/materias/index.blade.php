@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -64,6 +65,13 @@
             font-size: 14px;
         }
 
+        .acciones-encabezado {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
         .boton {
             display: inline-flex;
             align-items: center;
@@ -83,7 +91,19 @@
 
         .boton:hover {
             background: var(--vino-oscuro);
+            color: white;
             transform: translateY(-1px);
+        }
+
+        .boton-regresar {
+            background: #eee4e8;
+            color: var(--vino);
+            border: 1px solid #e5d4db;
+        }
+
+        .boton-regresar:hover {
+            background: #dfcbd3;
+            color: var(--vino-oscuro);
         }
 
         .mensaje {
@@ -173,10 +193,11 @@
             font-size: 12px;
             font-weight: bold;
             white-space: nowrap;
-            .semestre.pendiente {
-    background: #FFF4DF;
-    color: #8A5A00;
-}
+        }
+
+        .semestre.pendiente {
+            background: #FFF4DF;
+            color: #8A5A00;
         }
 
         .acciones {
@@ -255,6 +276,11 @@
                 font-size: 23px;
             }
 
+            .acciones-encabezado {
+                width: 100%;
+                flex-direction: column;
+            }
+
             .boton {
                 width: 100%;
             }
@@ -263,19 +289,32 @@
 </head>
 
 <body>
+
 <div class="contenedor">
 
     <header class="encabezado">
+
         <div>
             <h1>Materias</h1>
+
             <p class="subtitulo">
                 Consulta y administra las materias del sistema escolar.
             </p>
         </div>
 
-        <a href="{{ route('materias.create') }}" class="boton">
-            + Registrar materia
-        </a>
+        <div class="acciones-encabezado">
+
+            <a href="{{ route('horarios.index') }}"
+               class="boton boton-regresar">
+                ← Regresar a Horarios
+            </a>
+
+            <a href="{{ route('materias.create') }}" class="boton">
+                + Registrar materia
+            </a>
+
+        </div>
+
     </header>
 
     @if(session('success'))
@@ -292,16 +331,21 @@
     @endif
 
     <div class="resumen">
+
         <span>Listado de materias registradas</span>
+
         <span class="contador">
             Total: {{ $materias->count() }}
         </span>
+
     </div>
 
     @if($materias->count() > 0)
 
         <div class="tabla-contenedor">
+
             <table>
+
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -314,8 +358,11 @@
                 </thead>
 
                 <tbody>
+
                     @foreach($materias as $materia)
+
                         <tr>
+
                             <td>{{ $materia->id }}</td>
 
                             <td>
@@ -331,21 +378,27 @@
                             </td>
 
                             <td>
-                                <span class="semestre">
-                                    @if($materia->semestre)
-    <span class="semestre">
-        {{ $materia->semestre }}° semestre
-    </span>
-@else
-    <span class="semestre pendiente">
-        Semestre pendiente
-    </span>
-@endif
-                              </span>
+
+                                @if($materia->semestre)
+
+                                    <span class="semestre">
+                                        {{ $materia->semestre }}° semestre
+                                    </span>
+
+                                @else
+
+                                    <span class="semestre pendiente">
+                                        Semestre pendiente
+                                    </span>
+
+                                @endif
+
                             </td>
 
                             <td>
+
                                 <div class="acciones">
+
                                     <a
                                         href="{{ route('materias.show', $materia->id) }}"
                                         class="accion ver">
@@ -370,22 +423,36 @@
                                         <button type="submit" class="accion eliminar">
                                             Eliminar
                                         </button>
+
                                     </form>
+
                                 </div>
+
                             </td>
+
                         </tr>
+
                     @endforeach
+
                 </tbody>
+
             </table>
+
         </div>
 
     @else
+
         <div class="vacio">
+
             <strong>No hay materias registradas</strong>
+
             Utiliza el botón «Registrar materia» para agregar la primera.
+
         </div>
+
     @endif
 
 </div>
+
 </body>
 </html>

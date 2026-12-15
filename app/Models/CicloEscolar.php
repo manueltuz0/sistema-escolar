@@ -99,4 +99,12 @@ public function cicloAnual()
             'ciclo_escolar_id'
         );
     }
+
+    public function inscripcionesRecuperacion()
+{
+    return $this->hasMany(
+        InscripcionRecuperacion::class,
+        'ciclo_escolar_id'
+    );
+}
 }

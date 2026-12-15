@@ -8,30 +8,33 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
+     * The attributes that son asignables en masa.
      */
     protected $fillable = [
         'name',
         'email',
         'password',
         'role_id',
+        'activo',
     ];
-public function rol(): BelongsTo
-{
-    return $this->belongsTo(Rol::class, 'role_id');
-}
+
     /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
+     * Relación con el rol del usuario.
+     */
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Rol::class, 'role_id');
+    }
+
+    /**
+     * Atributos ocultos.
      */
     protected $hidden = [
         'password',
@@ -39,21 +42,22 @@ public function rol(): BelongsTo
     ];
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Conversiones de atributos.
      */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'activo' => 'boolean',
         ];
     }
 
-public function movimientosAlumnos()
-{
-    return $this->hasMany(HistorialGrupo::class, 'usuario_id');
-}
-
+    /**
+     * Movimientos de alumnos realizados por el usuario.
+     */
+    public function movimientosAlumnos()
+    {
+        return $this->hasMany(HistorialGrupo::class, 'usuario_id');
+    }
 }

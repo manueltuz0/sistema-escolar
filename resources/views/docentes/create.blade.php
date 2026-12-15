@@ -48,18 +48,42 @@
             font-size: 14px;
         }
 
-        .btn-volver {
-            background: white;
-            color: #7b1e3a;
-            padding: 11px 17px;
+        .navegacion {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .btn-nav {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 15px;
             border-radius: 7px;
             text-decoration: none;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
+            transition: .2s;
+            white-space: nowrap;
         }
 
-        .btn-volver:hover {
+        .btn-listado {
+            background: white;
+            color: #7b1e3a;
+        }
+
+        .btn-listado:hover {
             background: #f5e8ed;
+        }
+
+        .btn-modulos {
+            background: rgba(255,255,255,.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,.4);
+        }
+
+        .btn-modulos:hover {
+            background: rgba(255,255,255,.28);
         }
 
         .tarjeta {
@@ -210,6 +234,15 @@
                 padding: 20px;
             }
 
+            .navegacion {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn-nav {
+                width: 100%;
+            }
+
             .tarjeta {
                 padding: 18px;
             }
@@ -240,16 +273,30 @@
 
 <div class="contenedor">
 
-    {{-- ENCABEZADO --}}
+    {{-- ENCABEZADO Y NAVEGACIÓN --}}
     <div class="encabezado">
+
         <div>
             <h1>Registrar docente</h1>
             <p>Registro de personal académico del COBAY Plantel Chichimilá.</p>
         </div>
 
-        <a href="{{ route('docentes.index') }}" class="btn-volver">
-            ← Volver al listado
-        </a>
+        <div class="navegacion">
+
+            <a href="{{ route('docentes.index') }}"
+               class="btn-nav btn-listado"
+               onclick="return navegarSinHistorial(event, this.href)">
+                ← Volver al listado
+            </a>
+
+            <a href="{{ route('dashboard') }}"
+               class="btn-nav btn-modulos"
+               onclick="return navegarSinHistorial(event, this.href)">
+                ⌂ Regresar a módulos
+            </a>
+
+        </div>
+
     </div>
 
     {{-- FORMULARIO --}}
@@ -262,6 +309,7 @@
         {{-- ERRORES --}}
         @if ($errors->any())
             <div class="resumen-errores" role="alert">
+
                 <strong>Revisa los siguientes errores:</strong>
 
                 <ul>
@@ -269,6 +317,7 @@
                         <li>{{ $error }}</li>
                     @endforeach
                 </ul>
+
             </div>
         @endif
 
@@ -279,6 +328,7 @@
 
                 {{-- NOMBRES --}}
                 <div class="campo">
+
                     <label for="nombres">
                         Nombres *
                     </label>
@@ -297,10 +347,12 @@
                     @error('nombres')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
                 {{-- APELLIDOS --}}
                 <div class="campo">
+
                     <label for="apellidos">
                         Apellidos *
                     </label>
@@ -319,10 +371,12 @@
                     @error('apellidos')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
                 {{-- NUMERO DE EMPLEADO --}}
                 <div class="campo">
+
                     <label for="numero_empleado">
                         Número de empleado
                     </label>
@@ -345,10 +399,12 @@
                     @error('numero_empleado')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
                 {{-- CORREO --}}
                 <div class="campo">
+
                     <label for="email">
                         Correo electrónico
                     </label>
@@ -371,10 +427,12 @@
                     @error('email')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
                 {{-- TELEFONO --}}
                 <div class="campo">
+
                     <label for="telefono">
                         Teléfono
                     </label>
@@ -393,10 +451,12 @@
                     @error('telefono')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
                 {{-- GRADO ACADEMICO --}}
                 <div class="campo">
+
                     <label for="grado_academico">
                         Grado académico
                     </label>
@@ -414,6 +474,7 @@
                     @error('grado_academico')
                         <div class="error">{{ $message }}</div>
                     @enderror
+
                 </div>
 
             </div>
@@ -429,8 +490,9 @@
             <div class="botones">
 
                 <a href="{{ route('docentes.index') }}"
-                   class="btn-cancelar">
-                    Cancelar
+                   class="btn-cancelar"
+                   onclick="return navegarSinHistorial(event, this.href)">
+                    Cancelar y volver
                 </a>
 
                 <button type="submit">
@@ -444,6 +506,21 @@
     </div>
 
 </div>
+
+<script>
+    /*
+     * Navegación sin conservar el formulario anterior
+     * en la entrada inmediata del historial del navegador.
+     */
+    function navegarSinHistorial(event, url) {
+
+        event.preventDefault();
+
+        window.location.replace(url);
+
+        return false;
+    }
+</script>
 
 </body>
 </html>
