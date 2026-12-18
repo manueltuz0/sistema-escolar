@@ -156,6 +156,40 @@
             outline-offset: 3px;
         }
 
+        /* CRÉDITOS DEL SISTEMA */
+        .dashboard-credits {
+            text-align: left;
+            margin-top: 40px;
+            padding: 22px 15px;
+            border-top: 1px solid #eadde1;
+            color: #6b6266;
+            line-height: 1.8;
+        }
+
+        .dashboard-credits strong {
+            display: block;
+            color: #35111d;
+            font-size: 15px;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-credits p {
+            display: inline;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .dashboard-credits p + p::before {
+            content: " | ";
+            margin: 0 5px;
+        }
+
+        .dashboard-credits em {
+            display: block;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
         @media (max-width: 1100px) {
             .modules-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -205,7 +239,7 @@
                     <div class="module-number">1</div>
                     <h3>Horarios y Asignación de Materias</h3>
                     <span class="module-status status-ready">Disponible</span>
-                    <p>Organiza materias, docentes, grupos,días y horarios.</p>
+                    <p>Organiza materias, docentes, grupos, días y horarios.</p>
                     <a href="{{ route('horarios.index') }}" class="module-button">
                         Administrar horarios
                     </a>
@@ -239,38 +273,36 @@
                     <h3>Captura de Calificaciones y Boletas</h3>
                     <span class="module-status status-ready">Disponible</span>
                     <p>Permite capturar calificaciones de los alumnos, consultar parciales y generar boletas.</p>
-                    <span class="module-button">Administrar Calificaciones y Boletas</span>
+                    <span class="module-button">
+                        Administrar Calificaciones y Boletas
+                    </span>
                 </a>
 
-               
-{{-- 5. Recuperación y Ordinario --}}
-<div class="module-card">
-    <div class="module-number">5</div>
+                {{-- 5. RECUPERACIÓN Y ORDINARIO --}}
+                <div class="module-card">
+                    <div class="module-number">5</div>
+                    <h3>Recuperación y Ordinario</h3>
+                    <span class="module-status status-ready">Disponible</span>
+                    <p>
+                        Permitirá gestionar las inscripciones de alumnos,
+                        las materias adeudadas y las evaluaciones de
+                        Recuperación y Ordinario.
+                    </p>
+                    <a href="{{ route('recuperacion-ordinario.index') }}"
+                       class="module-button">
+                        Entrar al módulo
+                    </a>
+                </div>
 
-    <h3>Recuperación y Ordinario</h3>
-
-    <span class="module-status status-ready">Disponible</span>
-
-    <p>
-        Permitirá gestionar las inscripciones de alumnos,
-        las materias adeudadas y las evaluaciones de
-        Recuperación y Ordinario.
-    </p>
-
-    <a href="{{ route('recuperacion-ordinario.index') }}"
-       class="module-button">
-        Entrar al módulo
-    </a>
-</div>
-
-
-                {{-- 6. INCIDENCIAS Y CITATORIOS--}}
+                {{-- 6. INCIDENCIAS Y CITATORIOS --}}
                 <a href="{{ route('incidencias.index') }}" class="module-card">
                     <div class="module-number">6</div>
                     <h3>Incidencias y Citatorios</h3>
                     <span class="module-status status-ready">Disponible</span>
                     <p>Permite registrar incidencias, citatorios, observaciones y seguimiento de los alumnos.</p>
-                    <span class="module-button">Administrar Incidencias y Citatorios</span>
+                    <span class="module-button">
+                        Administrar Incidencias y Citatorios
+                    </span>
                 </a>
 
                 {{-- 7. GRUPOS --}}
@@ -285,74 +317,68 @@
                 </div>
 
                 {{-- 8. USUARIOS --}}
-<div class="module-card">
-    <div class="module-number">8</div>
+                <div class="module-card">
+                    <div class="module-number">8</div>
+                    <h3>Control de Usuarios por Roles</h3>
+                    <span class="module-status status-active">Activo</span>
+                    <p>
+                        Administra las cuentas de usuario, asigna roles,
+                        consulta información y controla el acceso al sistema.
+                    </p>
+                    <a href="{{ route('usuarios.index') }}" class="module-button">
+                        Administrar usuarios
+                    </a>
+                </div>
 
-    <h3>Control de Usuarios por Roles</h3>
-
-    <span class="module-status status-active">Activo</span>
-
-    <p>
-        Administra las cuentas de usuario, asigna roles,
-        consulta información y controla el acceso al sistema.
-    </p>
-
-    <a href="{{ route('usuarios.index') }}" class="module-button">
-        Administrar usuarios
-    </a>
-</div>
-
-                
-{{-- 9. EVENTOS --}}
-<div class="module-card">
-    <div class="module-number">9</div>
-
-    <h3>Eventos y Actividades Escolares</h3>
-
-    <span class="module-status status-ready">Disponible</span>
-
-    <p>
-        Organización y administración de eventos, actividades escolares,
-        fechas y notificaciones para docentes.
-    </p>
-
-    <a href="{{ route('eventos.index') }}"
-       class="module-button">
-        Administrar Eventos y Actividades Escolares
-    </a>
-</div>
-
+                {{-- 9. EVENTOS --}}
+                <div class="module-card">
+                    <div class="module-number">9</div>
+                    <h3>Eventos y Actividades Escolares</h3>
+                    <span class="module-status status-ready">Disponible</span>
+                    <p>
+                        Organización y administración de eventos, actividades escolares,
+                        fechas y notificaciones para docentes.
+                    </p>
+                    <a href="{{ route('eventos.index') }}" class="module-button">
+                        Administrar Eventos y Actividades Escolares
+                    </a>
+                </div>
 
                 {{-- 10. EQUIPO TECNOLÓGICO --}}
-<div class="module-card">
-    <div class="module-number">10</div>
+                <div class="module-card">
+                    <div class="module-number">10</div>
+                    <h3>Préstamo de Equipo Tecnológico</h3>
+                    <span class="module-status status-ready">Disponible</span>
+                    <p>
+                        Control de préstamos, devoluciones, inventario y reservaciones
+                        de equipo tecnológico.
+                    </p>
+                    <a href="{{ route('prestamos_equipos.index') }}" class="module-button">
+                        Administrar Prestamo de Equipos
+                    </a>
+                </div>
 
-    <h3>Préstamo de Equipo Tecnológico</h3>
-
-    <span class="module-status status-ready">Disponible</span>
-
-    <p>
-        Control de préstamos, devoluciones, inventario y reservaciones
-        de equipo tecnológico.
-    </p>
-
-    <a href="{{ route('prestamos_equipos.index') }}"
-       class="module-button">
-        Administrar Prestamo de Equipos
-    </a>
-</div>
-
-        
                 {{-- 11. TUTORÍAS --}}
-<a href="{{ route('tutorias.index') }}" class="module-card">
-    <div class="module-number">11</div>
-    <h3>Tutorías</h3>
-    <span class="module-status status-ready">Disponible</span>
-    <p>Permite registrar actividades grupales, atenciones individuales y dar seguimiento a los alumnos.</p>
-    <span class="module-button">Aministrar Tutorias</span>
-</a>
+                <a href="{{ route('tutorias.index') }}" class="module-card">
+                    <div class="module-number">11</div>
+                    <h3>Tutorías</h3>
+                    <span class="module-status status-ready">Disponible</span>
+                    <p>Permite registrar actividades grupales, atenciones individuales y dar seguimiento a los alumnos.</p>
+                    <span class="module-button">
+                        Administrar Tutorías
+                    </span>
+                </a>
 
             </div>
         </section>
+
+        {{-- CRÉDITOS DEL SISTEMA --}}
+        <footer class="dashboard-credits">
+            <strong>Desarrollado por</strong>
+            <p>Ing. Carlos Manuel Tuz Tun</p>
+            <p>Ing. Angel Gabriel Puc Tuz  2026</p>
+            <em>Proyecto residencia profesional</em>
+        </footer>
+
     </div>
 </x-app-layout>
